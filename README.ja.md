@@ -10,7 +10,7 @@ Container(
   height: 300,
   decoration: BoxDecoration(
     gradient: linearGradient(
-      'linear-gradient(162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%, #F1DDC3 83.52%)',
+      '162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%, #F1DDC3 83.52%',
     ),
   ),
 );
@@ -18,7 +18,7 @@ Container(
 
 <img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/design_tool_example.png" width="200" alt="162.42度のベージュとゴールドのグラデーション">
 
-- **そのまま貼り付けられる。** デザインツールやスタイルシートのグラデーションを、書き換えずに使えます。`background: ...;` の行ごとでも大丈夫です。
+- **そのまま貼り付けられる。** `linear-gradient()` のカッコの中身だけを書けます。デザインツールやスタイルシートのグラデーションを書き換えずに貼り付けてもよく、`background: ...;` の行ごとでも大丈夫です。
 - **ブラウザと同じ見た目。** 角度、`to top right`、`px` の位置、カラーヒントを、ブラウザと同じようにボックスの大きさから計算します。Flutter の `LinearGradient` だけではこれができないため、これまでは正方形でないボックスで角度付きのグラデーションが引き伸ばされていました。
 - **わかりやすいエラー。** 書き間違いがあると、その場所を示す `FormatException` を投げます。
 
