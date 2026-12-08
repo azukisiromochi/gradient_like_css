@@ -85,8 +85,8 @@ class SideOrCornerDirection extends GradientDirection {
       direction = Offset(x.toDouble(), y.toDouble());
     }
     direction = direction / direction.distance;
-    final length = (size.width * direction.dx).abs() +
-        (size.height * direction.dy).abs();
+    final length =
+        (size.width * direction.dx).abs() + (size.height * direction.dy).abs();
     final end = direction * (length / 2);
     return (-end, end);
   }
@@ -433,7 +433,8 @@ class GradientSpec {
     return (outColors, outStops);
   }
 
-  /// Adds the stops that blend [fromColor] at [from] into [toColor] at [to].
+  /// Adds the stops that blend [fromColor] at [from] into [toColor] at [to],
+  /// with an optional color [hint] between them.
   static void _addSegment(
     List<RgbaColor> colors,
     List<double> stops,
@@ -443,45 +444,83 @@ class GradientSpec {
     double to,
     double? hint,
   ) {
-    void add(RgbaColor color, double stop) {
-      colors.add(color);
-      stops.add(stop);
+    final distance = to - from;
+    if (hint == null || distance <= 0) {
+      _addLinear(colors, stops, fromColor, from, toColor, to);
+      return;
+    }
+    final hintPosition = hint.clamp(from, to);
+    final left = hintPosition - from;
+    final right = to - hintPosition;
+    if ((left - right).abs() < 1e-9) {
+      // A hint halfway between the colors changes nothing.
+      _addLinear(colors, stops, fromColor, from, toColor, to);
+      return;
+    }
+    if (left < 1e-9) {
+      // A hint at a color stop makes a hard edge.
+      _addLinear(colors, stops, fromColor, from, toColor, from);
+      _addLinear(colors, stops, toColor, from, toColor, to);
+      return;
+    }
+    if (right < 1e-9) {
+      _addLinear(colors, stops, fromColor, from, fromColor, to);
+      _addLinear(colors, stops, fromColor, to, toColor, to);
+      return;
     }
 
-    final distance = to - from;
-    if (distance <= 0) {
-      add(toColor, to);
-      return;
+    // Browsers draw the curve that a hint makes with 9 extra stops, placed
+    // more densely on the longer side. Use the same stops, so that the
+    // result matches them.
+    final List<double> positions;
+    if (left > right) {
+      positions = [
+        for (var i = 0; i < 7; i++) from + left * (7 + i) / 13,
+        hintPosition + right / 3,
+        hintPosition + right * 2 / 3,
+      ];
+    } else {
+      positions = [
+        from + left / 3,
+        from + left * 2 / 3,
+        for (var i = 0; i < 7; i++) hintPosition + right * i / 13,
+      ];
     }
-    var midpoint = hint == null ? 0.5 : (hint - from) / distance;
-    midpoint = midpoint.clamp(0.0, 1.0);
-    if (midpoint <= 0) {
-      add(toColor, from);
-      add(toColor, to);
-      return;
+    final exponent = math.log(0.5) / math.log(left / distance);
+    var previousColor = fromColor;
+    var previous = from;
+    for (final position in positions) {
+      final weight = math.pow((position - from) / distance, exponent);
+      final color = RgbaColor.lerp(fromColor, toColor, weight.toDouble());
+      _addLinear(colors, stops, previousColor, previous, color, position);
+      previousColor = color;
+      previous = position;
     }
-    if (midpoint >= 1) {
-      add(fromColor, to);
-      add(toColor, to);
-      return;
+    _addLinear(colors, stops, previousColor, previous, toColor, to);
+  }
+
+  /// Adds the stops that blend [fromColor] at [from] in a straight line into
+  /// [toColor] at [to].
+  static void _addLinear(
+    List<RgbaColor> colors,
+    List<double> stops,
+    RgbaColor fromColor,
+    double from,
+    RgbaColor toColor,
+    double to,
+  ) {
+    if (to > from && fromColor.alpha != toColor.alpha) {
+      // Flutter blends colors without premultiplying alpha, but CSS
+      // premultiplies it. Approximate the CSS blend with extra stops.
+      const steps = 16;
+      for (var step = 1; step < steps; step++) {
+        final t = step / steps;
+        colors.add(RgbaColor.lerp(fromColor, toColor, t));
+        stops.add(from + (to - from) * t);
+      }
     }
-    final curved = (midpoint - 0.5).abs() > 1e-9;
-    final sameAlpha = fromColor.alpha == toColor.alpha;
-    if (!curved && sameAlpha) {
-      // Flutter blends this segment exactly like CSS does.
-      add(toColor, to);
-      return;
-    }
-    // Flutter blends colors in a straight line and without premultiplying
-    // alpha, so approximate the CSS blend with extra stops.
-    final steps = curved ? 32 : 16;
-    final exponent = math.log(0.5) / math.log(midpoint);
-    for (var step = 1; step < steps; step++) {
-      final t = step / steps;
-      final weight = curved ? math.pow(t, exponent).toDouble() : t;
-      add(RgbaColor.lerp(fromColor, toColor, weight), from + distance * t);
-    }
-    add(toColor, to);
+    colors.add(toColor);
+    stops.add(to);
   }
 
   /// The average color of the color stops spread evenly, which CSS paints

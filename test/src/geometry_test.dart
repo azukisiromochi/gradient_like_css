@@ -143,21 +143,20 @@ void main() {
       );
     });
 
-    test('a color hint curves the blend', () {
+    test('a color hint curves the blend, as browsers draw it', () {
       final gradient = resolve('to right, red, 30%, blue', 100, 100);
-      // 1 stop at each end and 31 between them.
-      expect(gradient.colors, hasLength(33));
-      // Halfway along, CSS mixes in t^(ln 0.5 / ln 0.3) of blue.
-      final weight = math.pow(0.5, math.log(0.5) / math.log(0.3));
-      expect(gradient.stops![16], closeTo(0.5, 1e-12));
+      // Browsers add 9 stops: 2 before the hint and 7 from the hint on.
+      expect(gradient.colors, hasLength(11));
+      expect(gradient.stops![1], closeTo(0.1, 1e-12));
+      expect(gradient.stops![3], closeTo(0.3, 1e-12));
+      // At the hint, the colors are mixed half and half.
       expect(
-        gradient.colors[16],
-        Color.fromARGB(
-          255,
-          (255 * (1 - weight)).round(),
-          0,
-          (255 * weight).round(),
-        ),
+        gradient.colors[3],
+        isIn(const [
+          Color(0xFF800080),
+          Color(0xFF7F0080),
+          Color(0xFF80007F),
+        ]),
       );
     });
 

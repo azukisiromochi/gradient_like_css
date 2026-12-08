@@ -12,6 +12,7 @@
   {"name": "px_stops", "width": 260, "height": 140, "css": "linear-gradient(120deg, red 20px, blue 120px, white 200px)"},
   {"name": "hint_20", "width": 260, "height": 40, "css": "linear-gradient(to right, red, 20%, blue)"},
   {"name": "hint_85", "width": 260, "height": 40, "css": "linear-gradient(to right, #000, 85%, #fff)"},
+  {"name": "hint_with_alpha", "width": 260, "height": 40, "css": "linear-gradient(to right, rgba(255, 0, 0, 1), 25%, rgba(0, 0, 255, 0.2))"},
   {"name": "to_transparent", "width": 200, "height": 40, "css": "linear-gradient(to right, red, transparent)"},
   {"name": "rgba_hsla", "width": 200, "height": 120, "css": "linear-gradient(70deg, rgba(255, 0, 0, 0.5), hsl(200 80% 40% / 0.8))"},
   {"name": "outside_0_to_100", "width": 200, "height": 40, "css": "linear-gradient(to right, red -50%, blue 150%)"},
