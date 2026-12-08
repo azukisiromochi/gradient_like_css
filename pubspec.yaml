@@ -1,31 +1,26 @@
 name: gradient_like_css
-description: The gradient_like_css package for Flutter allows you to experience CSS-like gradients in your Flutter app.
-version: 1.0.1
+description: Write Flutter gradients the way you write CSS linear-gradient(), with angles, CSS color names, hex codes and percentage color stops.
+version: 1.1.0
 homepage: https://github.com/azukisiromochi/gradient_like_css
+repository: https://github.com/azukisiromochi/gradient_like_css
+issue_tracker: https://github.com/azukisiromochi/gradient_like_css/issues
+topics:
+  - gradient
+  - css
+  - color
+  - ui
 
 environment:
-  sdk: ">=2.16.0 <3.0.0"
-  flutter: ">=1.10.0"
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.10.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
-  # https://github.com/google/tuple.dart
-  tuple: ^2.0.0
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
-  # https://pub.dev/packages/pedantic_mono
-  pedantic_mono: ^1.18.0
-
-flutter:
-  plugin:
-    platforms:
-      android:
-        package: com.azukisiromochi.gradient_like_css
-        pluginClass: GradientLikeCssPlugin
-      ios:
-        pluginClass: GradientLikeCssPlugin
+  # https://pub.dev/packages/flutter_lints
+  # The range lets pub pick the newest version your Flutter SDK supports.
+  flutter_lints: ">=2.0.0 <7.0.0"

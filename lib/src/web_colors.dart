@@ -1,11 +1,18 @@
+// The X11Colors values keep the names CSS uses, such as MediumSpringGreen.
+// ignore_for_file: constant_identifier_names
+
 import 'dart:ui';
 
+/// Looks up [X11Colors] by their CSS color names, and gives each one its CSS
+/// name and its [Color].
 ///
-/// Web color names
-///
-/// via. [https://en.wikipedia.org/wiki/Web_colors]
-///
+/// See <https://en.wikipedia.org/wiki/Web_colors>.
 extension WebColors on X11Colors {
+  /// Returns the [X11Colors] value whose CSS color name is [name].
+  ///
+  /// The match ignores case, so `'MediumSpringGreen'` and
+  /// `'mediumspringgreen'` give the same color. Returns [X11Colors.White]
+  /// for an empty string, and [X11Colors.None] for an unknown name.
   static X11Colors of(String name) {
     if (name.isEmpty) {
       return X11Colors.White;
@@ -18,9 +25,8 @@ extension WebColors on X11Colors {
     return X11Colors.None;
   }
 
-  ///
-  /// Return the Web color name associated with the X11 color name.
-  ///
+  /// The CSS color name of this color, in lowercase, such as
+  /// `'mediumspringgreen'`. [X11Colors.None] is named `'none'`.
   String get name {
     switch (this) {
       // Pink colors
@@ -331,9 +337,9 @@ extension WebColors on X11Colors {
     }
   }
 
+  /// The [Color] of this color, fully opaque.
   ///
-  /// Return the [Color] associated with the X11 color name.
-  ///
+  /// [X11Colors.None] gives white.
   Color get color {
     switch (this) {
       // Pink colors
@@ -645,12 +651,12 @@ extension WebColors on X11Colors {
   }
 }
 
+/// The X11 color names that CSS uses, plus [None] for "not a color name".
 ///
-/// X11 color names
+/// Use [WebColors.of] to look one up by name, and its [WebColors.color]
+/// getter to get the [Color].
 ///
-/// via. [https://en.wikipedia.org/wiki/X11_color_names]
-///
-// ignore_for_file: constant_identifier_names
+/// See <https://en.wikipedia.org/wiki/X11_color_names>.
 enum X11Colors {
   // Pink colors
   MediumVioletRed,
