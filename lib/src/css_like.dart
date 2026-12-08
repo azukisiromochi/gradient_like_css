@@ -9,12 +9,12 @@ import 'lru_cache.dart';
 
 /// Creates a [LinearGradient] from a CSS `linear-gradient()`.
 ///
-/// Paste the CSS as it is:
+/// Pass what goes inside `linear-gradient()`:
 ///
 /// ```dart
 /// BoxDecoration(
 ///   gradient: linearGradient(
-///     'linear-gradient(162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%)',
+///     '162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%',
 ///   ),
 /// );
 /// ```

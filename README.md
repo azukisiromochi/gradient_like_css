@@ -10,7 +10,7 @@ Container(
   height: 300,
   decoration: BoxDecoration(
     gradient: linearGradient(
-      'linear-gradient(162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%, #F1DDC3 83.52%)',
+      '162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%, #F1DDC3 83.52%',
     ),
   ),
 );
@@ -18,7 +18,7 @@ Container(
 
 <img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/design_tool_example.png" width="200" alt="A beige and gold gradient at 162.42 degrees">
 
-- **Paste as it is.** The gradient from a design tool or a style sheet works without changes, even a whole `background: ...;` line.
+- **Paste as it is.** Write what goes inside `linear-gradient()`, or paste the gradient from a design tool or a style sheet without changes, even a whole `background: ...;` line.
 - **Same as the browser.** Angles, `to top right`, `px` stops and color hints are worked out from the size of the box, as browsers do. A plain Flutter `LinearGradient` can't do this, so angled gradients on boxes that aren't square used to look stretched.
 - **Clear errors.** A typo throws a `FormatException` that shows where it is.
 
