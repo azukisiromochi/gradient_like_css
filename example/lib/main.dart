@@ -29,40 +29,36 @@ class ExampleApp extends StatelessWidget {
 }
 
 final _samples = <Widget>[
-  GradientSample(
-    css: 'linear-gradient(#e66465, #9198e5)',
-    gradient: linearGradient(null, ['#e66465', '#9198e5']),
-  ),
-  GradientSample(
-    css: 'linear-gradient(45deg, red, blue)',
-    gradient: linearGradient(45, ['red', 'blue']),
-  ),
-  GradientSample(
-    css: 'linear-gradient(135deg, orange, orange 60%, cyan)',
-    gradient: linearGradient(135, ['orange', 'orange 60%', 'cyan']),
-  ),
-  GradientSample(
-    css: 'linear-gradient(to right, red 20%, orange 20% 40%, '
-        'yellow 40% 60%, green 60% 80%, blue 80%)',
-    gradient: linearGradient(
-      Alignment.centerRight,
-      [
-        'red 20%',
-        'orange 20% 40%',
-        'yellow 40% 60%',
-        'green 60% 80%',
-        'blue 80%',
-      ],
+  for (final css in [
+    'linear-gradient(#e66465, #9198e5)',
+    'linear-gradient(45deg, red, blue)',
+    'linear-gradient(135deg, orange, orange 60%, cyan)',
+    'linear-gradient(to right, red 20%, orange 20% 40%, yellow 40% 60%, '
+        'green 60% 80%, blue 80%)',
+    'linear-gradient(162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%, '
+        '#F1DDC3 83.52%)',
+    'linear-gradient(to top right, rgb(255 0 128 / 80%), 30%, '
+        'hsl(200 100% 50%))',
+  ])
+    GradientSample(css: css, gradient: linearGradient(css)),
+  for (final width in [300.0, 150.0])
+    GradientSample(
+      css: 'repeating-linear-gradient(45deg, #fff 0px, #fff 10px, '
+          '#ccc 10px, #ccc 20px)',
+      gradient: repeatingLinearGradient(
+        '45deg, #fff 0px, #fff 10px, #ccc 10px, #ccc 20px',
+      ),
+      width: width,
     ),
-  ),
 ];
 
-/// A 300 x 300 box filled with [gradient], with the matching [css] below it.
+/// A box filled with [gradient], with the matching [css] below it.
 class GradientSample extends StatelessWidget {
   const GradientSample({
     super.key,
     required this.css,
     required this.gradient,
+    this.width = 300,
   });
 
   /// The CSS `background` value that [gradient] matches.
@@ -71,6 +67,9 @@ class GradientSample extends StatelessWidget {
   /// The gradient to show.
   final Gradient gradient;
 
+  /// The width of the box. It is 200 pixels high.
+  final double width;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -78,8 +77,8 @@ class GradientSample extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            height: 300,
-            width: 300,
+            height: 200,
+            width: width,
             decoration: BoxDecoration(gradient: gradient),
           ),
           const SizedBox(height: 8),
