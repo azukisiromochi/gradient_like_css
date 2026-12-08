@@ -1,9 +1,9 @@
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-08
 
 Gradients look exactly the same as in 1.0.1. This release only brings the package up to date.
 
 - ✨ Support Dart 3. The package now requires Dart 3.0 (Flutter 3.10) or newer.
-- ♻️ Make this a pure Dart package. The empty Android and iOS plugin classes are removed. You don't need to change any code. After `flutter pub get`, your app just stops registering a native plugin for this package.
+- ♻️ Make this a pure Dart package. The empty Android and iOS plugin classes are removed. You don't need to change any code. After `flutter pub get`, your app just stops registering a native plugin for this package. Thanks to [@jemisgoti](https://github.com/jemisgoti) for proposing this in [#5](https://github.com/azukisiromochi/gradient_like_css/pull/5).
 - ♻️ Remove the dependency on `tuple`.
 - ♻️ Switch the lints to `flutter_lints`.
 - 📚 Rewrite the README, the API docs and the error messages in clearer English, and add a Japanese README (`README.ja.md`).
