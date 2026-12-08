@@ -1,39 +1,50 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
-import 'package:gradient_like_css/src/web_colors.dart';
-import 'package:tuple/tuple.dart';
 
-///
-/// Create linear gradients with CSS-like coding.
-/// For example, the following code.
+import 'package:flutter/painting.dart';
+import 'package:gradient_like_css/src/web_colors.dart';
+
+/// Creates a [LinearGradient] the way you write a CSS `linear-gradient()`.
 ///
 /// ```dart
 /// BoxDecoration(
-///   gradient: linearGradient(-225, ['#69EACB', '#EACCF8 48%', "#6654F1"]),
+///   gradient: linearGradient(-225, ['#69EACB', '#EACCF8 48%', '#6654F1']),
 /// );
-///```
+/// ```
 ///
-/// The [angleOrEndAlignment] argument is valid only for the [double] or
-/// [Alignment] type.
+/// [angleOrEndAlignment] sets the direction of the gradient. It accepts:
 ///
-/// The [colorStopList] argument is a space-separated list of String
-/// containing colors and stops.
-/// The [colorStopList] argument must not be null. Colors allow web color
-/// names or color codes that start with "#". Stops allow percentage strings
-/// like "12.34%".
+/// * a [num], read as an angle in degrees, like the CSS `<angle>` value.
+///   `0` points up, `90` points right, and the angle grows clockwise.
+/// * an [Alignment], read as the point the gradient ends at, like the CSS
+///   `to <side-or-corner>` value. For example, [Alignment.centerRight] means
+///   `to right`. The gradient starts at the opposite point.
+/// * `null`, which means `180`, the CSS default (top to bottom).
 ///
+/// Any other type throws a [FormatException].
+///
+/// [colorStopList] lists the colors and their stops. Each entry is a string
+/// of up to three space-separated parts: a color, then up to two optional
+/// stops, such as `'red'`, `'red 40%'` or `'red 40% 60%'`.
+///
+/// * A color is a CSS color name, such as `'orange'` (any case), or a hex
+///   code that starts with `#`, such as `'#E66465'` or `'#F80'`.
+/// * A stop is a percentage, such as `'12.34%'`.
+///
+/// Entries without stops are spread evenly between their neighbors, as in
+/// CSS. A `null` or empty [colorStopList], or an entry that can't be read,
+/// throws a [FormatException].
 LinearGradient linearGradient(
   Object? angleOrEndAlignment,
   List<String>? colorStopList,
 ) {
   final endAlignment = _getEndAlignment(angleOrEndAlignment);
-  final colorsAndStops = _getColorsAndStops(colorStopList);
+  final (colors, stops) = _getColorsAndStops(colorStopList);
 
   return LinearGradient(
     begin: -endAlignment,
     end: endAlignment,
-    colors: colorsAndStops.item1,
-    stops: colorsAndStops.item2,
+    colors: colors,
+    stops: stops,
   );
 }
 
@@ -42,41 +53,37 @@ Alignment _getEndAlignment(Object? angleOrEndAlignment) {
     return Alignment.bottomCenter;
   } else if (angleOrEndAlignment is num) {
     final angle = angleOrEndAlignment.toDouble();
-    return _degreesToAlignment(angle -90);
+    return _degreesToAlignment(angle - 90);
   } else if (angleOrEndAlignment is Alignment) {
     return angleOrEndAlignment;
   } else {
     throw const FormatException(
-      // ignore: lines_longer_than_80_chars
-      'The "angleOrEndAlignment" argument is valid only for the "double" or "Alignment" type.',
+      'The "angleOrEndAlignment" argument must be a num, an Alignment, '
+      'or null.',
     );
   }
 }
 
-Tuple2<List<Color>, List<double>> _getColorsAndStops(
-  List<String>? colorStopList,
-) {
+(List<Color>, List<double>) _getColorsAndStops(List<String>? colorStopList) {
+  const badListMessage =
+      'Each entry of the "colorStopList" argument must be a color followed '
+      'by up to two stops, separated by spaces, such as "yellow 40% 60%".';
+
   final colors = <Color>[];
   final stops = <double>[];
 
-  if ((colorStopList ?? const <String>[]).isEmpty) {
-    throw const FormatException(
-      // ignore: lines_longer_than_80_chars
-      'The "colorStopList" argument can be set up to three, separated by spaces, such as "yellow 40% 60%".',
-    );
+  if (colorStopList == null || colorStopList.isEmpty) {
+    throw const FormatException(badListMessage);
   }
 
-  for (final param in colorStopList!) {
+  for (final param in colorStopList) {
     var colorCode = '';
     var percentage1 = '';
     var percentage2 = '';
 
     final splitParam = param.split(' ');
     if (splitParam.isEmpty || splitParam.length > 3) {
-      throw const FormatException(
-        // ignore: lines_longer_than_80_chars
-        'The "colorStopList" argument can be set up to three, separated by spaces, such as "yellow 40% 60%".',
-      );
+      throw const FormatException(badListMessage);
     }
     if (splitParam.isNotEmpty) {
       colorCode = splitParam[0];
@@ -128,27 +135,24 @@ Tuple2<List<Color>, List<double>> _getColorsAndStops(
       }
     }
   });
-  return Tuple2<List<Color>, List<double>>(colors, stops);
+  return (colors, stops);
 }
 
 double _percentageStringToStop(String percentageString) {
+  const badStopMessage =
+      'Bad stop format. A stop must be a percentage, such as "12.34%".';
+
   if (percentageString.isEmpty) {
     return double.nan;
   }
   if (!percentageString.endsWith('%')) {
-    throw const FormatException(
-      'Bad stop format (Allow percentage strings like "12.34%").',
-    );
+    throw const FormatException(badStopMessage);
   }
 
   try {
-    final stop = double.parse(percentageString.replaceAll('%', '')) / 100;
-//      assert(0.0 <= stop && stop <= 1.0);
-    return stop;
+    return double.parse(percentageString.replaceAll('%', '')) / 100;
   } on Exception {
-    throw const FormatException(
-      'Bad stop format (Allow percentage strings like "12.34%").',
-    );
+    throw const FormatException(badStopMessage);
   }
 }
 
@@ -164,8 +168,8 @@ int _makeHexCode(String code) {
   final hexColorCodeExp = RegExp(r'^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$');
   if (hexColorCodeExp.allMatches(code).length != 1) {
     throw const FormatException(
-      // ignore: lines_longer_than_80_chars
-      'Bad color code format (Allow web color name or color code that start with "#").',
+      'Bad color format. A color must be a CSS color name or a hex code '
+      'that starts with "#", such as "#E66465" or "#F80".',
     );
   }
 
