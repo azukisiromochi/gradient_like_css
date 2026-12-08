@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:gradient_like_css/gradient_like_css.dart';
 
 void main() {
@@ -11,45 +11,51 @@ class ExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return WidgetsApp(
       title: 'gradient_like_css',
-      home: Scaffold(
-        appBar: AppBar(title: const Text('gradient_like_css')),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            GradientSample(
-              css: 'linear-gradient(#e66465, #9198e5)',
-              gradient: linearGradient(null, ['#e66465', '#9198e5']),
-            ),
-            GradientSample(
-              css: 'linear-gradient(45deg, red, blue)',
-              gradient: linearGradient(45, ['red', 'blue']),
-            ),
-            GradientSample(
-              css: 'linear-gradient(135deg, orange, orange 60%, cyan)',
-              gradient: linearGradient(135, ['orange', 'orange 60%', 'cyan']),
-            ),
-            GradientSample(
-              css: 'linear-gradient(to right, red 20%, orange 20% 40%, '
-                  'yellow 40% 60%, green 60% 80%, blue 80%)',
-              gradient: linearGradient(
-                Alignment.centerRight,
-                [
-                  'red 20%',
-                  'orange 20% 40%',
-                  'yellow 40% 60%',
-                  'green 60% 80%',
-                  'blue 80%',
-                ],
-              ),
-            ),
-          ],
+      color: const Color(0xFF6654F1),
+      textStyle: const TextStyle(color: Color(0xFF000000), fontSize: 14),
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFFFFFFF),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: _samples,
+          ),
         ),
       ),
     );
   }
 }
+
+final _samples = <Widget>[
+  GradientSample(
+    css: 'linear-gradient(#e66465, #9198e5)',
+    gradient: linearGradient(null, ['#e66465', '#9198e5']),
+  ),
+  GradientSample(
+    css: 'linear-gradient(45deg, red, blue)',
+    gradient: linearGradient(45, ['red', 'blue']),
+  ),
+  GradientSample(
+    css: 'linear-gradient(135deg, orange, orange 60%, cyan)',
+    gradient: linearGradient(135, ['orange', 'orange 60%', 'cyan']),
+  ),
+  GradientSample(
+    css: 'linear-gradient(to right, red 20%, orange 20% 40%, '
+        'yellow 40% 60%, green 60% 80%, blue 80%)',
+    gradient: linearGradient(
+      Alignment.centerRight,
+      [
+        'red 20%',
+        'orange 20% 40%',
+        'yellow 40% 60%',
+        'green 60% 80%',
+        'blue 80%',
+      ],
+    ),
+  ),
+];
 
 /// A 300 x 300 box filled with [gradient], with the matching [css] below it.
 class GradientSample extends StatelessWidget {

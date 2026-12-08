@@ -31,6 +31,9 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: example
         run: ../.github/scripts/run.sh "flutter test (example)" flutter test
+      - name: Show files that the steps above changed
+        if: ${{ !cancelled() }}
+        run: .github/scripts/run.sh "git diff" git diff --exit-code
       - name: Check the package can be published
         if: ${{ !cancelled() }}
         run: .github/scripts/run.sh "pub publish --dry-run" flutter pub publish --dry-run
