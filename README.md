@@ -2,78 +2,114 @@
 
 English | [日本語](https://github.com/azukisiromochi/gradient_like_css/blob/main/README.ja.md)
 
-Write Flutter gradients the way you write CSS `linear-gradient()`.
+Paste a CSS `linear-gradient()` into Flutter, and get a gradient that looks exactly as it does in a browser, on a box of any size.
 
-> **2.0.0 is coming.** You will be able to paste a CSS gradient as it is:
->
-> ```dart
-> // 1.x
-> linearGradient(135, ['orange', 'orange 60%', 'cyan']);
->
-> // 2.0.0 (planned)
-> linearGradient('135deg, orange, orange 60%, cyan');
-> ```
->
-> 2.0.0 will also draw gradients exactly as browsers do, using the size of the box. Angled gradients on boxes that aren't square will look different from 1.x, so check your screens when you upgrade. The list form above will keep working through 2.x and will be removed in 3.0.0. See the [CHANGELOG](https://github.com/azukisiromochi/gradient_like_css/blob/main/CHANGELOG.md) for details.
+```dart
+Container(
+  width: 300,
+  height: 300,
+  decoration: BoxDecoration(
+    gradient: linearGradient(
+      'linear-gradient(162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%, #F1DDC3 83.52%)',
+    ),
+  ),
+);
+```
+
+<img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/design_tool_example.png" width="200" alt="A beige and gold gradient at 162.42 degrees">
+
+- **Paste as it is.** The gradient from a design tool or a style sheet works without changes, even a whole `background: ...;` line.
+- **Same as the browser.** Angles, `to top right`, `px` stops and color hints are worked out from the size of the box, as browsers do. A plain Flutter `LinearGradient` can't do this, so angled gradients on boxes that aren't square used to look stretched.
+- **Clear errors.** A typo throws a `FormatException` that shows where it is.
 
 <br>
 
 ## Installing
 
-### 1. Add the dependency
-
-Add this to your package's `pubspec.yaml` file:
+Add the package to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  gradient_like_css: ^1.1.0
+  gradient_like_css: ^2.0.0
 ```
 
-Version 1.1.0 and later need Dart 3.0 (Flutter 3.10) or newer.
-
-### 2. Install it
-
-Run this from the command line:
-
-```
-$ flutter pub get
-```
-
-### 3. Import it
-
-Then import it in your Dart code:
+Then run `flutter pub get`, and import it:
 
 ```dart
 import 'package:gradient_like_css/gradient_like_css.dart';
 ```
+
+The package needs Dart 3.0 (Flutter 3.10) or newer.
 
 <br>
 
 ## Usage
 
-Import the package:
+Use `linearGradient()` wherever Flutter takes a `Gradient`, such as a `BoxDecoration`. It returns a `CssLinearGradient`, which is a `LinearGradient`.
+
+You can pass the CSS in any of these ways. They all give the same gradient.
 
 ```dart
-import 'package:gradient_like_css/gradient_like_css.dart';
+linearGradient('45deg, red, blue');
+linearGradient('linear-gradient(45deg, red, blue)');
+linearGradient('background: linear-gradient(45deg, red, blue);');
+linearGradient('background-image: linear-gradient(45deg, red, blue) !important;');
 ```
 
-Then use `linearGradient()` wherever Flutter takes a `Gradient`, such as a `BoxDecoration`:
+### What you can write
+
+| | Examples |
+| --- | --- |
+| Angle | `45deg`, `0.25turn`, `1.57rad`, `100grad`. Without one, the gradient runs from top to bottom. |
+| Side or corner | `to right`, `to top left`. A corner depends on the shape of the box, as in CSS. |
+| Color | `orange`, `transparent`, `#f80`, `#ff8800cc`, `rgb(255 136 0 / 50%)`, `rgba(255, 136, 0, 0.5)`, `hsl(32deg 100% 50%)`, `hsla(32, 100%, 50%, 0.5)` |
+| Position | `40%`, `20px`, and other absolute units such as `12pt`. Up to two for each color: `red 20% 40%`. |
+| Color hint | `red, 30%, blue` makes the halfway color fall at 30%. |
+
+Colors with transparency blend as they do in browsers, so `red, transparent` fades the red out instead of going through gray.
+
+### Repeating gradients
+
+Use `repeatingLinearGradient()`, or pass a `repeating-linear-gradient()` to `linearGradient()`:
 
 ```dart
-BoxDecoration(
-  gradient: linearGradient(-225, ['#69EACB', '#EACCF8 48%', '#6654F1']),
-);
+repeatingLinearGradient('45deg, #fff 0px, #fff 10px, #ccc 10px, #ccc 20px');
+linearGradient('repeating-linear-gradient(45deg, #fff 0px, #fff 10px, #ccc 10px, #ccc 20px)');
+```
+
+### Errors
+
+If the CSS can't be read, you get a `FormatException` that points at the problem:
+
+```
+FormatException: Unknown color "bleu". Use a color name, a hex code such as #ff8800, rgb(), rgba(), hsl() or hsla(). (at character 29)
+linear-gradient(45deg, red, bleu)
+                            ^
+```
+
+Radial and conic gradients, `calc()`, and units that depend on the page, such as `em` and `vw`, are not supported yet.
+
+### Performance
+
+The package reads each CSS string only once and caches the result, so calling `linearGradient()` in a `build` method is cheap. Keeping the gradient in a `final` or `static` field is still the cheapest option:
+
+```dart
+final _background = linearGradient('162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%');
+```
+
+### Getting a plain `LinearGradient`
+
+`resolve(size)` gives the plain `LinearGradient` that paints the same on a box of that size:
+
+```dart
+final plain = linearGradient('to top right, red, blue').resolve(const Size(300, 100));
 ```
 
 <br>
 
 ## Examples
 
-### `linearGradient()`
-
 #### 🎨 Gradient at the default angle
-
-<img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/CssLike_linearGradient__example1.png" align="right" height="300px">
 
 In CSS:
 
@@ -88,18 +124,16 @@ Container(
   height: 300,
   width: 300,
   decoration: BoxDecoration(
-    gradient: linearGradient(null, ['#e66465', '#9198e5']),
+    gradient: linearGradient('#e66465, #9198e5'),
   ),
 );
 ```
 
-> _\*Note: When the first argument is `null`, the gradient runs from top to bottom (180 degrees), the same as the CSS default._
+<img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/CssLike_linearGradient__example1.png" width="200" alt="A gradient from red at the top to blue at the bottom">
 
 <br>
 
 #### 🎨 Gradient at a 45-degree angle
-
-<img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/CssLike_linearGradient__example2.png" align="right" height="300px">
 
 In CSS:
 
@@ -114,18 +148,16 @@ Container(
   height: 300,
   width: 300,
   decoration: BoxDecoration(
-    gradient: linearGradient(45, ['red', 'blue']),
+    gradient: linearGradient('45deg, red, blue'),
   ),
 );
 ```
 
-> _\*Note: Colors can be [X11/CSS3 color names](https://en.wikipedia.org/wiki/Web_colors#X11_color_names) or hex codes such as `#e66465` and `#f80`._
+<img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/CssLike_linearGradient__example2.png" width="200" alt="A gradient from red at the bottom left to blue at the top right">
 
 <br>
 
 #### 🎨 Gradient that starts at 60% of the gradient line
-
-<img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/CssLike_linearGradient__example3.png" align="right" height="300px">
 
 In CSS:
 
@@ -140,18 +172,16 @@ Container(
   height: 300,
   width: 300,
   decoration: BoxDecoration(
-    gradient: linearGradient(135, ['orange', 'orange 60%', 'cyan']),
+    gradient: linearGradient('135deg, orange, orange 60%, cyan'),
   ),
 );
 ```
 
-> _\*Note: Add a color stop by writing a percentage after the color, such as `'orange 60%'`._
+<img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/CssLike_linearGradient__example3.png" width="200" alt="Orange for most of the box, then a blend to cyan at the bottom right">
 
 <br>
 
 #### 🎨 Gradient with multi-position color stops
-
-<img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/CssLike_linearGradient__example4.png" align="right" height="300px">
 
 In CSS:
 
@@ -167,17 +197,44 @@ Container(
   height: 300,
   width: 300,
   decoration: BoxDecoration(
-    gradient: linearGradient(Alignment.centerRight,
-      ['red 20%', 'orange 20% 40%', 'yellow 40% 60%', 'green 60% 80%', 'blue 80%']),
+    gradient: linearGradient('to right, '
+        'red 20%, orange 20% 40%, yellow 40% 60%, green 60% 80%, blue 80%'),
   ),
 );
 ```
 
-> _\*Note: The first argument can also be an `Alignment`, which works like CSS `to <side-or-corner>`. `Alignment.centerRight` means `to right`._
+<img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/CssLike_linearGradient__example4.png" width="200" alt="Five vertical stripes: red, orange, yellow, green and blue">
 
 <br>
 
-### `WebColors` / `X11Colors`
+## Migrating from 1.x
+
+1.x took an angle and a list of color stops. 2.0.0 takes the CSS as one string:
+
+| 1.x | 2.0.0 |
+| --- | --- |
+| `linearGradient(null, ['#e66465', '#9198e5'])` | `linearGradient('#e66465, #9198e5')` |
+| `linearGradient(45, ['red', 'blue'])` | `linearGradient('45deg, red, blue')` |
+| `linearGradient(135, ['orange', 'orange 60%', 'cyan'])` | `linearGradient('135deg, orange, orange 60%, cyan')` |
+| `linearGradient(Alignment.centerRight, ['red', 'blue'])` | `linearGradient('to right, red, blue')` |
+| `linearGradient(Alignment.topLeft, ['red', 'blue'])` | `linearGradient('to top left, red, blue')` |
+| `linearGradient(const Alignment(0.5, 1), [...])` | No CSS equivalent. Use an angle, or Flutter's own `LinearGradient`. |
+
+The list form still works in 2.x, so you can move over at your own pace. In debug builds, the first call prints a warning once. **The list form, including an `Alignment` as the first argument, will be removed in 3.0.0.**
+
+Also check these changes when you upgrade:
+
+- **Gradients look different on boxes that aren't square.** 1.x stretched angled gradients with the box. 2.0.0 draws them as browsers do, in both the string form and the list form. Gradients on square boxes look the same as before.
+
+  <img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/angle_45deg_1x_vs_2x.png" width="300" alt="45deg on a 300 x 100 box: in 1.x the colors run almost straight down, in 2.0.0 they follow the 45-degree line">
+
+- **An `Alignment` corner now means the CSS `to <corner>`.** For example, `Alignment.topRight` is `to top right`, whose angle depends on the shape of the box.
+- **Positions follow the CSS rules.** A position smaller than an earlier one moves up to the earlier one, as in browsers.
+- **`linearGradient()` returns a `CssLinearGradient`.** It is a `LinearGradient`, so your code keeps working. Two of them are equal when their CSS is the same. A `CssLinearGradient` is never equal to a plain `LinearGradient`.
+
+<br>
+
+## `WebColors` / `X11Colors`
 
 Use a color by its `X11Colors` value:
 
@@ -200,9 +257,9 @@ Container(
 
 ## Roadmap
 
-- 2.0.0: CSS strings, and rendering that matches browsers exactly (see the note at the top)
 - `radialGradient()`
 - `conicGradient()` (Flutter's `SweepGradient`)
+- 3.0.0: remove the list form
 
 <br>
 
