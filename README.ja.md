@@ -263,6 +263,14 @@ Container(
 
 <br>
 
+## 応援
+
+このパッケージが役に立ったら、コーヒーを 1 杯おごってもらえるとうれしいです。☕
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/azukisiromochi)
+
+<br>
+
 ## 不具合・要望
 
 不具合を見つけたら [Issue](https://github.com/azukisiromochi/gradient_like_css/issues/new?template=bug_report.md) を作成してください。ほしい機能があれば GitHub で [機能リクエスト](https://github.com/azukisiromochi/gradient_like_css/issues/new?template=feature_request.md) を作成してもらえれば検討します。プルリクエストも歓迎です。

@@ -13,6 +13,7 @@ Paste a CSS gradient as it is, and get exactly what a browser draws. **Angled gr
 - 🗑️ The list form, such as `linearGradient(135, ['orange', 'cyan'])`, is deprecated. It keeps working through 2.x and prints a one-time warning in debug builds. It will be removed in 3.0.0, along with passing an `Alignment` as the first argument.
 - 🐛 Errors show what is wrong and where, as a `FormatException` with the position in the text.
 - 📚 Make the string form the main usage in the README, add a migration guide, and show the example images below their code at a smaller size, so they no longer squeeze the text on pub.dev.
+- 💖 Add a Buy Me a Coffee link to the README, and as the sponsor link on pub.dev and GitHub.
 - 🚨 Add tests that compare the gradients with the same CSS drawn by Chromium.
 
 ## [1.1.0] - 2026-12-08

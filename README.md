@@ -263,6 +263,14 @@ Container(
 
 <br>
 
+## Support
+
+If this package saves you time, you can buy me a coffee. Thank you! ☕
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/azukisiromochi)
+
+<br>
+
 ## Bugs and requests
 
 If you run into a problem, please open an [issue](https://github.com/azukisiromochi/gradient_like_css/issues/new?template=bug_report.md). If you'd like a feature, please open a [feature request](https://github.com/azukisiromochi/gradient_like_css/issues/new?template=feature_request.md) on GitHub and I'll look into it. Pull requests are welcome too.
