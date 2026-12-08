@@ -1,0 +1,10 @@
+{
+  "name": "gradient-like-css-browser-compare",
+  "private": true,
+  "description": "Renders the CSS test cases in headless Chromium for the browser comparison test.",
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.49.1",
+    "pngjs": "7.0.0"
+  }
+}

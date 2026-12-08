@@ -340,314 +340,320 @@ extension WebColors on X11Colors {
   /// The [Color] of this color, fully opaque.
   ///
   /// [X11Colors.None] gives white.
-  Color get color {
-    switch (this) {
-      // Pink colors
-      case X11Colors.MediumVioletRed:
-        return const Color(0xFFC71585);
-      case X11Colors.DeepPink:
-        return const Color(0xFFFF1493);
-      case X11Colors.PaleVioletRed:
-        return const Color(0xFFDB7093);
-      case X11Colors.HotPink:
-        return const Color(0xFFFF69B4);
-      case X11Colors.LightPink:
-        return const Color(0xFFFFB6C1);
-      case X11Colors.Pink:
-        return const Color(0xFFFFC0CB);
+  Color get color => Color(x11ColorArgb(this));
+}
 
-      // Red colors
-      case X11Colors.DarkRed:
-        return const Color(0xFF8B0000);
-      case X11Colors.Red:
-        return const Color(0xFFFF0000);
-      case X11Colors.Firebrick:
-        return const Color(0xFFB22222);
-      case X11Colors.Crimson:
-        return const Color(0xFFDC143C);
-      case X11Colors.IndianRed:
-        return const Color(0xFFCD5C5C);
-      case X11Colors.LightCoral:
-        return const Color(0xFFF08080);
-      case X11Colors.Salmon:
-        return const Color(0xFFFA8072);
-      case X11Colors.DarkSalmon:
-        return const Color(0xFFE9967A);
-      case X11Colors.LightSalmon:
-        return const Color(0xFFFFA07A);
+/// The 32-bit ARGB value of [color], such as `0xFFFF0000` for red.
+///
+/// [X11Colors.None] gives white. This is for the package's own use and isn't
+/// exported.
+int x11ColorArgb(X11Colors color) {
+  switch (color) {
+    // Pink colors
+    case X11Colors.MediumVioletRed:
+      return 0xFFC71585;
+    case X11Colors.DeepPink:
+      return 0xFFFF1493;
+    case X11Colors.PaleVioletRed:
+      return 0xFFDB7093;
+    case X11Colors.HotPink:
+      return 0xFFFF69B4;
+    case X11Colors.LightPink:
+      return 0xFFFFB6C1;
+    case X11Colors.Pink:
+      return 0xFFFFC0CB;
 
-      // Orange colors
-      case X11Colors.OrangeRed:
-        return const Color(0xFFFF4500);
-      case X11Colors.Tomato:
-        return const Color(0xFFFF6347);
-      case X11Colors.DarkOrange:
-        return const Color(0xFFFF8C00);
-      case X11Colors.Coral:
-        return const Color(0xFFFF7F50);
-      case X11Colors.Orange:
-        return const Color(0xFFFFA500);
+    // Red colors
+    case X11Colors.DarkRed:
+      return 0xFF8B0000;
+    case X11Colors.Red:
+      return 0xFFFF0000;
+    case X11Colors.Firebrick:
+      return 0xFFB22222;
+    case X11Colors.Crimson:
+      return 0xFFDC143C;
+    case X11Colors.IndianRed:
+      return 0xFFCD5C5C;
+    case X11Colors.LightCoral:
+      return 0xFFF08080;
+    case X11Colors.Salmon:
+      return 0xFFFA8072;
+    case X11Colors.DarkSalmon:
+      return 0xFFE9967A;
+    case X11Colors.LightSalmon:
+      return 0xFFFFA07A;
 
-      // Yellow colors
-      case X11Colors.DarkKhaki:
-        return const Color(0xFFBDB76B);
-      case X11Colors.Gold:
-        return const Color(0xFFFFD700);
-      case X11Colors.Khaki:
-        return const Color(0xFFF0E68C);
-      case X11Colors.PeachPuff:
-        return const Color(0xFFFFDAB9);
-      case X11Colors.Yellow:
-        return const Color(0xFFFFFF00);
-      case X11Colors.PaleGoldenrod:
-        return const Color(0xFFEEE8AA);
-      case X11Colors.Moccasin:
-        return const Color(0xFFFFE4B5);
-      case X11Colors.PapayaWhip:
-        return const Color(0xFFFFEFD5);
-      case X11Colors.LightGoldenrodYellow:
-        return const Color(0xFFFAFAD2);
-      case X11Colors.LemonChiffon:
-        return const Color(0xFFFFFACD);
-      case X11Colors.LightYellow:
-        return const Color(0xFFFFFFE0);
+    // Orange colors
+    case X11Colors.OrangeRed:
+      return 0xFFFF4500;
+    case X11Colors.Tomato:
+      return 0xFFFF6347;
+    case X11Colors.DarkOrange:
+      return 0xFFFF8C00;
+    case X11Colors.Coral:
+      return 0xFFFF7F50;
+    case X11Colors.Orange:
+      return 0xFFFFA500;
 
-      // Brown colors
-      case X11Colors.Maroon:
-        return const Color(0xFF800000);
-      case X11Colors.Brown:
-        return const Color(0xFFA52A2A);
-      case X11Colors.SaddleBrown:
-        return const Color(0xFF8B4513);
-      case X11Colors.Sienna:
-        return const Color(0xFFA0522D);
-      case X11Colors.Chocolate:
-        return const Color(0xFFD2691E);
-      case X11Colors.DarkGoldenrod:
-        return const Color(0xFFB8860B);
-      case X11Colors.Peru:
-        return const Color(0xFFCD853F);
-      case X11Colors.RosyBrown:
-        return const Color(0xFFBC8F8F);
-      case X11Colors.Goldenrod:
-        return const Color(0xFFDAA520);
-      case X11Colors.SandyBrown:
-        return const Color(0xFFF4A460);
-      case X11Colors.Tan:
-        return const Color(0xFFD2B48C);
-      case X11Colors.Burlywood:
-        return const Color(0xFFDEB887);
-      case X11Colors.Wheat:
-        return const Color(0xFFF5DEB3);
-      case X11Colors.NavajoWhite:
-        return const Color(0xFFFFDEAD);
-      case X11Colors.Bisque:
-        return const Color(0xFFFFE4C4);
-      case X11Colors.BlanchedAlmond:
-        return const Color(0xFFFFEBCD);
-      case X11Colors.Cornsilk:
-        return const Color(0xFFFFF8DC);
+    // Yellow colors
+    case X11Colors.DarkKhaki:
+      return 0xFFBDB76B;
+    case X11Colors.Gold:
+      return 0xFFFFD700;
+    case X11Colors.Khaki:
+      return 0xFFF0E68C;
+    case X11Colors.PeachPuff:
+      return 0xFFFFDAB9;
+    case X11Colors.Yellow:
+      return 0xFFFFFF00;
+    case X11Colors.PaleGoldenrod:
+      return 0xFFEEE8AA;
+    case X11Colors.Moccasin:
+      return 0xFFFFE4B5;
+    case X11Colors.PapayaWhip:
+      return 0xFFFFEFD5;
+    case X11Colors.LightGoldenrodYellow:
+      return 0xFFFAFAD2;
+    case X11Colors.LemonChiffon:
+      return 0xFFFFFACD;
+    case X11Colors.LightYellow:
+      return 0xFFFFFFE0;
 
-      // Green colors
-      case X11Colors.DarkGreen:
-        return const Color(0xFF006400);
-      case X11Colors.Green:
-        return const Color(0xFF008000);
-      case X11Colors.DarkOliveGreen:
-        return const Color(0xFF556B2F);
-      case X11Colors.ForestGreen:
-        return const Color(0xFF228B22);
-      case X11Colors.SeaGreen:
-        return const Color(0xFF2E8B57);
-      case X11Colors.Olive:
-        return const Color(0xFF808000);
-      case X11Colors.OliveDrab:
-        return const Color(0xFF6B8E23);
-      case X11Colors.MediumSeaGreen:
-        return const Color(0xFF3CB371);
-      case X11Colors.LimeGreen:
-        return const Color(0xFF32CD32);
-      case X11Colors.Lime:
-        return const Color(0xFF00FF00);
-      case X11Colors.SpringGreen:
-        return const Color(0xFF00FF7F);
-      case X11Colors.MediumSpringGreen:
-        return const Color(0xFF00FA9A);
-      case X11Colors.DarkSeaGreen:
-        return const Color(0xFF8FBC8F);
-      case X11Colors.MediumAquamarine:
-        return const Color(0xFF66CDAA);
-      case X11Colors.YellowGreen:
-        return const Color(0xFF9ACD32);
-      case X11Colors.LawnGreen:
-        return const Color(0xFF7CFC00);
-      case X11Colors.Chartreuse:
-        return const Color(0xFF7FFF00);
-      case X11Colors.LightGreen:
-        return const Color(0xFF90EE90);
-      case X11Colors.GreenYellow:
-        return const Color(0xFFADFF2F);
-      case X11Colors.PaleGreen:
-        return const Color(0xFF98FB98);
+    // Brown colors
+    case X11Colors.Maroon:
+      return 0xFF800000;
+    case X11Colors.Brown:
+      return 0xFFA52A2A;
+    case X11Colors.SaddleBrown:
+      return 0xFF8B4513;
+    case X11Colors.Sienna:
+      return 0xFFA0522D;
+    case X11Colors.Chocolate:
+      return 0xFFD2691E;
+    case X11Colors.DarkGoldenrod:
+      return 0xFFB8860B;
+    case X11Colors.Peru:
+      return 0xFFCD853F;
+    case X11Colors.RosyBrown:
+      return 0xFFBC8F8F;
+    case X11Colors.Goldenrod:
+      return 0xFFDAA520;
+    case X11Colors.SandyBrown:
+      return 0xFFF4A460;
+    case X11Colors.Tan:
+      return 0xFFD2B48C;
+    case X11Colors.Burlywood:
+      return 0xFFDEB887;
+    case X11Colors.Wheat:
+      return 0xFFF5DEB3;
+    case X11Colors.NavajoWhite:
+      return 0xFFFFDEAD;
+    case X11Colors.Bisque:
+      return 0xFFFFE4C4;
+    case X11Colors.BlanchedAlmond:
+      return 0xFFFFEBCD;
+    case X11Colors.Cornsilk:
+      return 0xFFFFF8DC;
 
-      // Cyan colors
-      case X11Colors.Teal:
-        return const Color(0xFF008080);
-      case X11Colors.DarkCyan:
-        return const Color(0xFF008B8B);
-      case X11Colors.LightSeaGreen:
-        return const Color(0xFF20B2AA);
-      case X11Colors.CadetBlue:
-        return const Color(0xFF5F9EA0);
-      case X11Colors.DarkTurquoise:
-        return const Color(0xFF00CED1);
-      case X11Colors.MediumTurquoise:
-        return const Color(0xFF48D1CC);
-      case X11Colors.Turquoise:
-        return const Color(0xFF40E0D0);
-      case X11Colors.Aqua:
-        return const Color(0xFF00FFFF);
-      case X11Colors.Cyan:
-        return const Color(0xFF00FFFF);
-      case X11Colors.Aquamarine:
-        return const Color(0xFF7FFFD4);
-      case X11Colors.PaleTurquoise:
-        return const Color(0xFFAFEEEE);
-      case X11Colors.LightCyan:
-        return const Color(0xFFE0FFFF);
+    // Green colors
+    case X11Colors.DarkGreen:
+      return 0xFF006400;
+    case X11Colors.Green:
+      return 0xFF008000;
+    case X11Colors.DarkOliveGreen:
+      return 0xFF556B2F;
+    case X11Colors.ForestGreen:
+      return 0xFF228B22;
+    case X11Colors.SeaGreen:
+      return 0xFF2E8B57;
+    case X11Colors.Olive:
+      return 0xFF808000;
+    case X11Colors.OliveDrab:
+      return 0xFF6B8E23;
+    case X11Colors.MediumSeaGreen:
+      return 0xFF3CB371;
+    case X11Colors.LimeGreen:
+      return 0xFF32CD32;
+    case X11Colors.Lime:
+      return 0xFF00FF00;
+    case X11Colors.SpringGreen:
+      return 0xFF00FF7F;
+    case X11Colors.MediumSpringGreen:
+      return 0xFF00FA9A;
+    case X11Colors.DarkSeaGreen:
+      return 0xFF8FBC8F;
+    case X11Colors.MediumAquamarine:
+      return 0xFF66CDAA;
+    case X11Colors.YellowGreen:
+      return 0xFF9ACD32;
+    case X11Colors.LawnGreen:
+      return 0xFF7CFC00;
+    case X11Colors.Chartreuse:
+      return 0xFF7FFF00;
+    case X11Colors.LightGreen:
+      return 0xFF90EE90;
+    case X11Colors.GreenYellow:
+      return 0xFFADFF2F;
+    case X11Colors.PaleGreen:
+      return 0xFF98FB98;
 
-      // Blue colors
-      case X11Colors.Navy:
-        return const Color(0xFF000080);
-      case X11Colors.DarkBlue:
-        return const Color(0xFF00008B);
-      case X11Colors.MediumBlue:
-        return const Color(0xFF0000CD);
-      case X11Colors.Blue:
-        return const Color(0xFF0000FF);
-      case X11Colors.MidnightBlue:
-        return const Color(0xFF191970);
-      case X11Colors.RoyalBlue:
-        return const Color(0xFF4169E1);
-      case X11Colors.SteelBlue:
-        return const Color(0xFF4682B4);
-      case X11Colors.DodgerBlue:
-        return const Color(0xFF1E90FF);
-      case X11Colors.DeepSkyBlue:
-        return const Color(0xFF00BFFF);
-      case X11Colors.CornflowerBlue:
-        return const Color(0xFF6495ED);
-      case X11Colors.SkyBlue:
-        return const Color(0xFF87CEEB);
-      case X11Colors.LightSkyBlue:
-        return const Color(0xFF87CEFA);
-      case X11Colors.LightSteelBlue:
-        return const Color(0xFFB0C4DE);
-      case X11Colors.LightBlue:
-        return const Color(0xFFADD8E6);
-      case X11Colors.PowderBlue:
-        return const Color(0xFFB0E0E6);
+    // Cyan colors
+    case X11Colors.Teal:
+      return 0xFF008080;
+    case X11Colors.DarkCyan:
+      return 0xFF008B8B;
+    case X11Colors.LightSeaGreen:
+      return 0xFF20B2AA;
+    case X11Colors.CadetBlue:
+      return 0xFF5F9EA0;
+    case X11Colors.DarkTurquoise:
+      return 0xFF00CED1;
+    case X11Colors.MediumTurquoise:
+      return 0xFF48D1CC;
+    case X11Colors.Turquoise:
+      return 0xFF40E0D0;
+    case X11Colors.Aqua:
+      return 0xFF00FFFF;
+    case X11Colors.Cyan:
+      return 0xFF00FFFF;
+    case X11Colors.Aquamarine:
+      return 0xFF7FFFD4;
+    case X11Colors.PaleTurquoise:
+      return 0xFFAFEEEE;
+    case X11Colors.LightCyan:
+      return 0xFFE0FFFF;
 
-      // Purple violet and magenta colors
-      case X11Colors.Indigo:
-        return const Color(0xFF4B0082);
-      case X11Colors.Purple:
-        return const Color(0xFF800080);
-      case X11Colors.DarkMagenta:
-        return const Color(0xFF8B008B);
-      case X11Colors.DarkViolet:
-        return const Color(0xFF9400D3);
-      case X11Colors.DarkSlateBlue:
-        return const Color(0xFF483D8B);
-      case X11Colors.BlueViolet:
-        return const Color(0xFF8A2BE2);
-      case X11Colors.DarkOrchid:
-        return const Color(0xFF9932CC);
-      case X11Colors.Fuchsia:
-        return const Color(0xFFFF00FF);
-      case X11Colors.Magenta:
-        return const Color(0xFFFF00FF);
-      case X11Colors.SlateBlue:
-        return const Color(0xFF6A5ACD);
-      case X11Colors.MediumSlateBlue:
-        return const Color(0xFF7B68EE);
-      case X11Colors.MediumOrchid:
-        return const Color(0xFFBA55D3);
-      case X11Colors.MediumPurple:
-        return const Color(0xFF9370DB);
-      case X11Colors.Orchid:
-        return const Color(0xFFDA70D6);
-      case X11Colors.Violet:
-        return const Color(0xFFEE82EE);
-      case X11Colors.Plum:
-        return const Color(0xFFDDA0DD);
-      case X11Colors.Thistle:
-        return const Color(0xFFD8BFD8);
-      case X11Colors.Lavender:
-        return const Color(0xFFE6E6FA);
+    // Blue colors
+    case X11Colors.Navy:
+      return 0xFF000080;
+    case X11Colors.DarkBlue:
+      return 0xFF00008B;
+    case X11Colors.MediumBlue:
+      return 0xFF0000CD;
+    case X11Colors.Blue:
+      return 0xFF0000FF;
+    case X11Colors.MidnightBlue:
+      return 0xFF191970;
+    case X11Colors.RoyalBlue:
+      return 0xFF4169E1;
+    case X11Colors.SteelBlue:
+      return 0xFF4682B4;
+    case X11Colors.DodgerBlue:
+      return 0xFF1E90FF;
+    case X11Colors.DeepSkyBlue:
+      return 0xFF00BFFF;
+    case X11Colors.CornflowerBlue:
+      return 0xFF6495ED;
+    case X11Colors.SkyBlue:
+      return 0xFF87CEEB;
+    case X11Colors.LightSkyBlue:
+      return 0xFF87CEFA;
+    case X11Colors.LightSteelBlue:
+      return 0xFFB0C4DE;
+    case X11Colors.LightBlue:
+      return 0xFFADD8E6;
+    case X11Colors.PowderBlue:
+      return 0xFFB0E0E6;
 
-      // White colors
-      case X11Colors.MistyRose:
-        return const Color(0xFFFFE4E1);
-      case X11Colors.AntiqueWhite:
-        return const Color(0xFFFAEBD7);
-      case X11Colors.Linen:
-        return const Color(0xFFFAF0E6);
-      case X11Colors.Beige:
-        return const Color(0xFFF5F5DC);
-      case X11Colors.WhiteSmoke:
-        return const Color(0xFFF5F5F5);
-      case X11Colors.LavenderBlush:
-        return const Color(0xFFFFF0F5);
-      case X11Colors.OldLace:
-        return const Color(0xFFFDF5E6);
-      case X11Colors.AliceBlue:
-        return const Color(0xFFF0F8FF);
-      case X11Colors.Seashell:
-        return const Color(0xFFFFF5EE);
-      case X11Colors.GhostWhite:
-        return const Color(0xFFF8F8FF);
-      case X11Colors.Honeydew:
-        return const Color(0xFFF0FFF0);
-      case X11Colors.FloralWhite:
-        return const Color(0xFFFFFAF0);
-      case X11Colors.Azure:
-        return const Color(0xFFF0FFFF);
-      case X11Colors.MintCream:
-        return const Color(0xFFF5FFFA);
-      case X11Colors.Snow:
-        return const Color(0xFFFFFAFA);
-      case X11Colors.Ivory:
-        return const Color(0xFFFFFFF0);
-      case X11Colors.White:
-        return const Color(0xFFFFFFFF);
+    // Purple violet and magenta colors
+    case X11Colors.Indigo:
+      return 0xFF4B0082;
+    case X11Colors.Purple:
+      return 0xFF800080;
+    case X11Colors.DarkMagenta:
+      return 0xFF8B008B;
+    case X11Colors.DarkViolet:
+      return 0xFF9400D3;
+    case X11Colors.DarkSlateBlue:
+      return 0xFF483D8B;
+    case X11Colors.BlueViolet:
+      return 0xFF8A2BE2;
+    case X11Colors.DarkOrchid:
+      return 0xFF9932CC;
+    case X11Colors.Fuchsia:
+      return 0xFFFF00FF;
+    case X11Colors.Magenta:
+      return 0xFFFF00FF;
+    case X11Colors.SlateBlue:
+      return 0xFF6A5ACD;
+    case X11Colors.MediumSlateBlue:
+      return 0xFF7B68EE;
+    case X11Colors.MediumOrchid:
+      return 0xFFBA55D3;
+    case X11Colors.MediumPurple:
+      return 0xFF9370DB;
+    case X11Colors.Orchid:
+      return 0xFFDA70D6;
+    case X11Colors.Violet:
+      return 0xFFEE82EE;
+    case X11Colors.Plum:
+      return 0xFFDDA0DD;
+    case X11Colors.Thistle:
+      return 0xFFD8BFD8;
+    case X11Colors.Lavender:
+      return 0xFFE6E6FA;
 
-      // Gray and black colors
-      case X11Colors.Black:
-        return const Color(0xFF000000);
-      case X11Colors.DarkSlateGray:
-        return const Color(0xFF2F4F4F);
-      case X11Colors.DimGray:
-        return const Color(0xFF696969);
-      case X11Colors.SlateGray:
-        return const Color(0xFF708090);
-      case X11Colors.Gray:
-        return const Color(0xFF808080);
-      case X11Colors.LightSlateGray:
-        return const Color(0xFF778899);
-      case X11Colors.DarkGray:
-        return const Color(0xFFA9A9A9);
-      case X11Colors.Silver:
-        return const Color(0xFFC0C0C0);
-      case X11Colors.LightGray:
-        return const Color(0xFFD3D3D3);
-      case X11Colors.Gainsboro:
-        return const Color(0xFFDCDCDC);
+    // White colors
+    case X11Colors.MistyRose:
+      return 0xFFFFE4E1;
+    case X11Colors.AntiqueWhite:
+      return 0xFFFAEBD7;
+    case X11Colors.Linen:
+      return 0xFFFAF0E6;
+    case X11Colors.Beige:
+      return 0xFFF5F5DC;
+    case X11Colors.WhiteSmoke:
+      return 0xFFF5F5F5;
+    case X11Colors.LavenderBlush:
+      return 0xFFFFF0F5;
+    case X11Colors.OldLace:
+      return 0xFFFDF5E6;
+    case X11Colors.AliceBlue:
+      return 0xFFF0F8FF;
+    case X11Colors.Seashell:
+      return 0xFFFFF5EE;
+    case X11Colors.GhostWhite:
+      return 0xFFF8F8FF;
+    case X11Colors.Honeydew:
+      return 0xFFF0FFF0;
+    case X11Colors.FloralWhite:
+      return 0xFFFFFAF0;
+    case X11Colors.Azure:
+      return 0xFFF0FFFF;
+    case X11Colors.MintCream:
+      return 0xFFF5FFFA;
+    case X11Colors.Snow:
+      return 0xFFFFFAFA;
+    case X11Colors.Ivory:
+      return 0xFFFFFFF0;
+    case X11Colors.White:
+      return 0xFFFFFFFF;
 
-      // None ( return White )
-      case X11Colors.None:
-        return const Color(0xFFFFFFFF);
-    }
+    // Gray and black colors
+    case X11Colors.Black:
+      return 0xFF000000;
+    case X11Colors.DarkSlateGray:
+      return 0xFF2F4F4F;
+    case X11Colors.DimGray:
+      return 0xFF696969;
+    case X11Colors.SlateGray:
+      return 0xFF708090;
+    case X11Colors.Gray:
+      return 0xFF808080;
+    case X11Colors.LightSlateGray:
+      return 0xFF778899;
+    case X11Colors.DarkGray:
+      return 0xFFA9A9A9;
+    case X11Colors.Silver:
+      return 0xFFC0C0C0;
+    case X11Colors.LightGray:
+      return 0xFFD3D3D3;
+    case X11Colors.Gainsboro:
+      return 0xFFDCDCDC;
+
+    // None ( return White )
+    case X11Colors.None:
+      return 0xFFFFFFFF;
   }
 }
 

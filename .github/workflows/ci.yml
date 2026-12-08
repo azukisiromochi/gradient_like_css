@@ -20,7 +20,8 @@ jobs:
           .github/scripts/run.sh "pub get" flutter pub get
           cd example && ../.github/scripts/run.sh "pub get (example)" flutter pub get
       - name: Check formatting
-        run: .github/scripts/run.sh "dart format" dart format --output=show --set-exit-if-changed .
+        # Formats the code, then shows what changed, if anything.
+        run: .github/scripts/run.sh "dart format" bash -c 'dart format . && git diff --exit-code'
       - name: Analyze
         if: ${{ !cancelled() }}
         run: .github/scripts/run.sh "flutter analyze" flutter analyze
@@ -63,3 +64,26 @@ jobs:
         run: |
           ../.github/scripts/run.sh "flutter create (example)" flutter create --platforms=web .
           ../.github/scripts/run.sh "flutter build web (example)" flutter build web
+
+  browser-compare:
+    name: Compare with Chromium
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Render the test cases in Chromium
+        working-directory: tool/browser_compare
+        run: |
+          ../../.github/scripts/run.sh "npm install" npm install --no-audit --no-fund
+          ../../.github/scripts/run.sh "playwright install" npx playwright install --with-deps chromium
+          ../../.github/scripts/run.sh "render in Chromium" node render_chrome.mjs ../../test/browser_compare/cases.json "$RUNNER_TEMP/chrome"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: .github/scripts/run.sh "pub get" flutter pub get
+      - name: Compare Flutter with Chromium
+        env:
+          CHROME_RENDERS: ${{ runner.temp }}/chrome
+        run: .github/scripts/run.sh "browser comparison" flutter test test/browser_compare_test.dart
