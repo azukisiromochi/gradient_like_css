@@ -1,3 +1,20 @@
+## [2.0.0] - Unreleased
+
+Paste a CSS gradient as it is, and get exactly what a browser draws. **Angled gradients on boxes that aren't square look different from 1.x.** See "Migrating from 1.x" in the README.
+
+- ✨ `linearGradient()` takes a CSS string, such as `linearGradient('135deg, orange, orange 60%, cyan')`. It also takes the whole `linear-gradient(...)` function, or a whole `background: ...;` line.
+- ✨ Add `repeatingLinearGradient()`, for CSS `repeating-linear-gradient()`.
+- ✨ Support more of CSS: angles in `deg`, `rad`, `grad` and `turn`; `to <side-or-corner>`; colors as `rgb()`, `rgba()`, `hsl()`, `hsla()`, `transparent`, `#rgba` and `#rrggbbaa`; positions in `px` and other absolute units; color hints; and the `grey` spellings and `rebeccapurple`.
+- 💥 Gradients are drawn exactly as browsers draw them, using the size of the box. This changes how angled gradients and `to <corner>` look on boxes that aren't square, in the list form too. On square boxes they look the same as before.
+- 💥 Colors with transparency blend as in browsers, so `red, transparent` no longer fades through gray.
+- 💥 A position smaller than an earlier one now moves up to the earlier one, as in CSS.
+- 💥 `linearGradient()` returns a `CssLinearGradient`, a subclass of `LinearGradient`. Two of them are equal when their CSS is the same.
+- ⚡ Each CSS string is read only once and then cached, so calling `linearGradient()` in a `build` method is cheap. Addresses [#6](https://github.com/azukisiromochi/gradient_like_css/issues/6).
+- 🗑️ The list form, such as `linearGradient(135, ['orange', 'cyan'])`, is deprecated. It keeps working through 2.x and prints a one-time warning in debug builds. It will be removed in 3.0.0, along with passing an `Alignment` as the first argument.
+- 🐛 Errors show what is wrong and where, as a `FormatException` with the position in the text.
+- 📚 Make the string form the main usage in the README, add a migration guide, and show the example images below their code at a smaller size, so they no longer squeeze the text on pub.dev.
+- 🚨 Add tests that compare the gradients with the same CSS drawn by Chromium.
+
 ## [1.1.0] - 2026-12-08
 
 Gradients look exactly the same as in 1.0.1. This release only brings the package up to date.
@@ -9,14 +26,6 @@ Gradients look exactly the same as in 1.0.1. This release only brings the packag
 - 📚 Rewrite the README, the API docs and the error messages in clearer English, and add a Japanese README (`README.ja.md`).
 - 📚 Update the example app so it runs on current Flutter.
 - 👷 Add CI on GitHub Actions.
-
-### Coming in 2.0.0
-
-2.0.0 is upcoming. Read this before you upgrade to it.
-
-- ✨ `linearGradient()` will also accept a CSS string, such as `linearGradient('135deg, orange, orange 60%, cyan')`.
-- 💥 Gradients will be drawn exactly as browsers draw them, using the size of the box. **Angled gradients on boxes that aren't square will look different from 1.x**, even when you keep the current list form.
-- 🗑️ The current list form, such as `linearGradient(135, ['orange', 'cyan'])`, will keep working through 2.x and print a one-time warning in debug builds. It will be removed in 3.0.0, along with passing an `Alignment` as the first argument.
 
 ## [1.0.1] - 2022-05-25
 
