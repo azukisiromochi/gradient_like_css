@@ -159,22 +159,46 @@ class AlignmentDirection extends GradientDirection {
   return (math.sin(radians), math.cos(radians));
 }
 
-/// A position on the gradient line, such as `40%` or `20px`.
+/// The unit of a [StopPosition].
+enum PositionUnit {
+  /// A percentage of the gradient line, or of a full turn.
+  percent('%'),
+
+  /// Logical pixels.
+  pixels('px'),
+
+  /// Degrees, for conic gradients.
+  degrees('deg');
+
+  const PositionUnit(this.css);
+
+  /// How CSS writes the unit.
+  final String css;
+}
+
+/// A position on the gradient line, such as `40%`, `20px` or `90deg`.
 @immutable
 class StopPosition {
   /// A position as a percentage of the gradient line.
-  const StopPosition.percent(this.value) : isPercent = true;
+  const StopPosition.percent(this.value) : unit = PositionUnit.percent;
 
   /// A position in logical pixels from the start of the gradient line.
-  const StopPosition.pixels(this.value) : isPercent = false;
+  const StopPosition.pixels(this.value) : unit = PositionUnit.pixels;
 
-  /// The number, in percent or in pixels.
+  /// An angle in degrees from the start of a conic gradient.
+  const StopPosition.degrees(this.value) : unit = PositionUnit.degrees;
+
+  /// The number, in percent, pixels or degrees.
   final double value;
 
-  /// Whether [value] is a percentage.
-  final bool isPercent;
+  /// The unit of [value].
+  final PositionUnit unit;
 
-  /// This position as a fraction of a gradient line [length] pixels long.
+  /// Whether [value] is a percentage.
+  bool get isPercent => unit == PositionUnit.percent;
+
+  /// This position as a fraction of a gradient line [length] pixels long,
+  /// or, for degrees, of a turn of [length] degrees.
   double toFraction(double length) {
     if (isPercent) {
       return value / 100;
@@ -183,16 +207,14 @@ class StopPosition {
   }
 
   /// Writes this position the way CSS does, such as `40%`.
-  String toCss() => '${formatNumber(value)}${isPercent ? '%' : 'px'}';
+  String toCss() => '${formatNumber(value)}${unit.css}';
 
   @override
   bool operator ==(Object other) =>
-      other is StopPosition &&
-      other.value == value &&
-      other.isPercent == isPercent;
+      other is StopPosition && other.value == value && other.unit == unit;
 
   @override
-  int get hashCode => Object.hash(value, isPercent);
+  int get hashCode => Object.hash(value, unit);
 }
 
 /// An entry in a gradient's color stop list.
@@ -279,13 +301,7 @@ class GradientSpec {
     return GradientSpec(
       direction: direction,
       repeating: repeating,
-      items: [
-        for (final item in items)
-          if (item is ColorStop)
-            ColorStop(item.color.withAlphaScaled(factor), item.positions)
-          else
-            item,
-      ],
+      items: scaleItemsAlpha(items, factor),
     );
   }
 
@@ -295,7 +311,7 @@ class GradientSpec {
     final (start, end) = direction.line(size);
     final length = (end - start).distance;
 
-    final (colors, stops) = _resolveStops(length);
+    final (colors, stops) = resolveColorStops(items, length);
 
     double first;
     double last;
@@ -306,7 +322,7 @@ class GradientSpec {
       tileMode = TileMode.repeated;
       if (last - first < 1e-9) {
         // The repeating part has no length. CSS paints the average color.
-        final average = _averageColor();
+        final average = averageColor(items);
         return LinearGradient(
           colors: [average, average],
           stops: const [0, 1],
@@ -340,227 +356,6 @@ class GradientSpec {
     );
   }
 
-  /// Fits the stops and hints to a gradient line [length] pixels long, as
-  /// in "color stop fixup" in CSS Images 3, and turns hints and changes of
-  /// opacity into extra stops so that Flutter blends the colors as CSS does.
-  (List<RgbaColor>, List<double>) _resolveStops(double length) {
-    // One entry for each position. A stop with two positions becomes two
-    // entries with the same color. A hint has no color.
-    final colors = <RgbaColor?>[];
-    final positions = <double?>[];
-    for (final item in items) {
-      switch (item) {
-        case ColorStop(:final color, positions: final stopPositions):
-          if (stopPositions.isEmpty) {
-            colors.add(color);
-            positions.add(null);
-          }
-          for (final position in stopPositions) {
-            colors.add(color);
-            positions.add(position.toFraction(length));
-          }
-        case ColorHint(:final position):
-          colors.add(null);
-          positions.add(position.toFraction(length));
-      }
-    }
-
-    // 1. The first stop defaults to 0% and the last to 100%.
-    positions[0] ??= 0;
-    positions[positions.length - 1] ??= 1;
-
-    // 2. A position before an earlier position moves up to it.
-    var highest = double.negativeInfinity;
-    for (var i = 0; i < positions.length; i++) {
-      final position = positions[i];
-      if (position != null) {
-        highest = math.max(highest, position);
-        positions[i] = highest;
-      }
-    }
-
-    // 3. Stops without a position are spread evenly between the stops
-    // around them.
-    var i = 0;
-    while (i < positions.length) {
-      if (positions[i] != null) {
-        i++;
-        continue;
-      }
-      var before = i - 1;
-      while (colors[before] == null) {
-        before--;
-      }
-      var after = i;
-      while (positions[after] == null || colors[after] == null) {
-        after++;
-      }
-      final missing = [
-        for (var j = before + 1; j < after; j++)
-          if (colors[j] != null) j,
-      ];
-      final from = positions[before]!;
-      final step = (positions[after]! - from) / (missing.length + 1);
-      for (var k = 0; k < missing.length; k++) {
-        positions[missing[k]] = from + step * (k + 1);
-      }
-      i = after;
-    }
-
-    final outColors = <RgbaColor>[colors.first!];
-    final outStops = <double>[positions.first!];
-    for (var j = 1; j < colors.length; j++) {
-      final color = colors[j];
-      if (color == null) {
-        continue;
-      }
-      final hint = colors[j - 1] == null ? positions[j - 1] : null;
-      _addSegment(
-        outColors,
-        outStops,
-        outColors.last,
-        outStops.last,
-        color,
-        positions[j]!,
-        hint,
-      );
-    }
-    if (outColors.length == 1) {
-      // A single color stop paints a solid color.
-      outColors.add(outColors.first);
-      outStops.add(outStops.first);
-    }
-    return (outColors, outStops);
-  }
-
-  /// Adds the stops that blend [fromColor] at [from] into [toColor] at [to],
-  /// with an optional color [hint] between them.
-  static void _addSegment(
-    List<RgbaColor> colors,
-    List<double> stops,
-    RgbaColor fromColor,
-    double from,
-    RgbaColor toColor,
-    double to,
-    double? hint,
-  ) {
-    final distance = to - from;
-    if (hint == null || distance <= 0) {
-      _addLinear(colors, stops, fromColor, from, toColor, to);
-      return;
-    }
-    final hintPosition = hint.clamp(from, to);
-    final left = hintPosition - from;
-    final right = to - hintPosition;
-    if ((left - right).abs() < 1e-9) {
-      // A hint halfway between the colors changes nothing.
-      _addLinear(colors, stops, fromColor, from, toColor, to);
-      return;
-    }
-    if (left < 1e-9) {
-      // A hint at a color stop makes a hard edge.
-      _addLinear(colors, stops, fromColor, from, toColor, from);
-      _addLinear(colors, stops, toColor, from, toColor, to);
-      return;
-    }
-    if (right < 1e-9) {
-      _addLinear(colors, stops, fromColor, from, fromColor, to);
-      _addLinear(colors, stops, fromColor, to, toColor, to);
-      return;
-    }
-
-    // Browsers draw the curve that a hint makes with 9 extra stops, placed
-    // more densely on the longer side. Use the same stops, so that the
-    // result matches them.
-    final List<double> positions;
-    if (left > right) {
-      positions = [
-        for (var i = 0; i < 7; i++) from + left * (7 + i) / 13,
-        hintPosition + right / 3,
-        hintPosition + right * 2 / 3,
-      ];
-    } else {
-      positions = [
-        from + left / 3,
-        from + left * 2 / 3,
-        for (var i = 0; i < 7; i++) hintPosition + right * i / 13,
-      ];
-    }
-    final exponent = math.log(0.5) / math.log(left / distance);
-    var previousColor = fromColor;
-    var previous = from;
-    for (final position in positions) {
-      final weight = math.pow((position - from) / distance, exponent);
-      final color = RgbaColor.lerp(fromColor, toColor, weight.toDouble());
-      _addLinear(colors, stops, previousColor, previous, color, position);
-      previousColor = color;
-      previous = position;
-    }
-    _addLinear(colors, stops, previousColor, previous, toColor, to);
-  }
-
-  /// Adds the stops that blend [fromColor] at [from] in a straight line into
-  /// [toColor] at [to].
-  static void _addLinear(
-    List<RgbaColor> colors,
-    List<double> stops,
-    RgbaColor fromColor,
-    double from,
-    RgbaColor toColor,
-    double to,
-  ) {
-    if (to > from && fromColor.alpha != toColor.alpha) {
-      // Flutter blends colors without premultiplying alpha, but CSS
-      // premultiplies it. Approximate the CSS blend with extra stops.
-      const steps = 16;
-      for (var step = 1; step < steps; step++) {
-        final t = step / steps;
-        colors.add(RgbaColor.lerp(fromColor, toColor, t));
-        stops.add(from + (to - from) * t);
-      }
-    }
-    colors.add(toColor);
-    stops.add(to);
-  }
-
-  /// The average color of the color stops spread evenly, which CSS paints
-  /// for a repeating gradient whose repeating part has no length.
-  Color _averageColor() {
-    final stops = [
-      for (final item in items)
-        if (item is ColorStop)
-          for (var i = 0; i < math.max(1, item.positions.length); i++)
-            item.color,
-    ];
-    if (stops.length == 1) {
-      return stops.first.toColor();
-    }
-    // Each segment between two neighbors adds the average of its ends.
-    var red = 0.0;
-    var green = 0.0;
-    var blue = 0.0;
-    var alpha = 0.0;
-    for (var i = 1; i < stops.length; i++) {
-      for (final color in [stops[i - 1], stops[i]]) {
-        red += color.red * color.alpha;
-        green += color.green * color.alpha;
-        blue += color.blue * color.alpha;
-        alpha += color.alpha;
-      }
-    }
-    if (alpha == 0) {
-      return RgbaColor.transparent.toColor();
-    }
-    final count = 2.0 * (stops.length - 1);
-    final average = RgbaColor(
-      red / alpha,
-      green / alpha,
-      blue / alpha,
-      alpha / count,
-    );
-    return average.toColor();
-  }
-
   /// Writes this gradient the way CSS does.
   String toCss() {
     final name = repeating ? 'repeating-linear-gradient' : 'linear-gradient';
@@ -580,6 +375,411 @@ class GradientSpec {
 
   @override
   int get hashCode => Object.hash(direction, repeating, Object.hashAll(items));
+}
+
+/// Fits the color stops and hints in [items] to a gradient line [length]
+/// pixels long, or to a turn of [length] degrees, as in "color stop fixup"
+/// in CSS Images 3. Turns hints and changes of opacity into extra stops, so
+/// that Flutter blends the colors as CSS does.
+///
+/// Returns the colors and their positions as fractions of [length].
+(List<RgbaColor>, List<double>) resolveColorStops(
+  List<GradientItem> items,
+  double length,
+) {
+  // One entry for each position. A stop with two positions becomes two
+  // entries with the same color. A hint has no color.
+  final colors = <RgbaColor?>[];
+  final positions = <double?>[];
+  for (final item in items) {
+    switch (item) {
+      case ColorStop(:final color, positions: final stopPositions):
+        if (stopPositions.isEmpty) {
+          colors.add(color);
+          positions.add(null);
+        }
+        for (final position in stopPositions) {
+          colors.add(color);
+          positions.add(position.toFraction(length));
+        }
+      case ColorHint(:final position):
+        colors.add(null);
+        positions.add(position.toFraction(length));
+    }
+  }
+
+  // 1. The first stop defaults to 0% and the last to 100%.
+  positions[0] ??= 0;
+  positions[positions.length - 1] ??= 1;
+
+  // 2. A position before an earlier position moves up to it.
+  var highest = double.negativeInfinity;
+  for (var i = 0; i < positions.length; i++) {
+    final position = positions[i];
+    if (position != null) {
+      highest = math.max(highest, position);
+      positions[i] = highest;
+    }
+  }
+
+  // 3. Stops without a position are spread evenly between the stops
+  // around them.
+  var i = 0;
+  while (i < positions.length) {
+    if (positions[i] != null) {
+      i++;
+      continue;
+    }
+    var before = i - 1;
+    while (colors[before] == null) {
+      before--;
+    }
+    var after = i;
+    while (positions[after] == null || colors[after] == null) {
+      after++;
+    }
+    final missing = [
+      for (var j = before + 1; j < after; j++)
+        if (colors[j] != null) j,
+    ];
+    final from = positions[before]!;
+    final step = (positions[after]! - from) / (missing.length + 1);
+    for (var k = 0; k < missing.length; k++) {
+      positions[missing[k]] = from + step * (k + 1);
+    }
+    i = after;
+  }
+
+  final outColors = <RgbaColor>[colors.first!];
+  final outStops = <double>[positions.first!];
+  for (var j = 1; j < colors.length; j++) {
+    final color = colors[j];
+    if (color == null) {
+      continue;
+    }
+    final hint = colors[j - 1] == null ? positions[j - 1] : null;
+    _addSegment(
+      outColors,
+      outStops,
+      outColors.last,
+      outStops.last,
+      color,
+      positions[j]!,
+      hint,
+    );
+  }
+  if (outColors.length == 1) {
+    // A single color stop paints a solid color.
+    outColors.add(outColors.first);
+    outStops.add(outStops.first);
+  }
+  return (outColors, outStops);
+}
+
+/// Adds the stops that blend [fromColor] at [from] into [toColor] at [to],
+/// with an optional color [hint] between them.
+void _addSegment(
+  List<RgbaColor> colors,
+  List<double> stops,
+  RgbaColor fromColor,
+  double from,
+  RgbaColor toColor,
+  double to,
+  double? hint,
+) {
+  final distance = to - from;
+  if (hint == null || distance <= 0) {
+    _addLinear(colors, stops, fromColor, from, toColor, to);
+    return;
+  }
+  final hintPosition = hint.clamp(from, to);
+  final left = hintPosition - from;
+  final right = to - hintPosition;
+  if ((left - right).abs() < 1e-9) {
+    // A hint halfway between the colors changes nothing.
+    _addLinear(colors, stops, fromColor, from, toColor, to);
+    return;
+  }
+  if (left < 1e-9) {
+    // A hint at a color stop makes a hard edge.
+    _addLinear(colors, stops, fromColor, from, toColor, from);
+    _addLinear(colors, stops, toColor, from, toColor, to);
+    return;
+  }
+  if (right < 1e-9) {
+    _addLinear(colors, stops, fromColor, from, fromColor, to);
+    _addLinear(colors, stops, fromColor, to, toColor, to);
+    return;
+  }
+
+  // Browsers draw the curve that a hint makes with 9 extra stops, placed
+  // more densely on the longer side. Use the same stops, so that the
+  // result matches them.
+  final List<double> positions;
+  if (left > right) {
+    positions = [
+      for (var i = 0; i < 7; i++) from + left * (7 + i) / 13,
+      hintPosition + right / 3,
+      hintPosition + right * 2 / 3,
+    ];
+  } else {
+    positions = [
+      from + left / 3,
+      from + left * 2 / 3,
+      for (var i = 0; i < 7; i++) hintPosition + right * i / 13,
+    ];
+  }
+  final exponent = math.log(0.5) / math.log(left / distance);
+  var previousColor = fromColor;
+  var previous = from;
+  for (final position in positions) {
+    final weight = math.pow((position - from) / distance, exponent);
+    final color = RgbaColor.lerp(fromColor, toColor, weight.toDouble());
+    _addLinear(colors, stops, previousColor, previous, color, position);
+    previousColor = color;
+    previous = position;
+  }
+  _addLinear(colors, stops, previousColor, previous, toColor, to);
+}
+
+/// Adds the stops that blend [fromColor] at [from] in a straight line into
+/// [toColor] at [to].
+void _addLinear(
+  List<RgbaColor> colors,
+  List<double> stops,
+  RgbaColor fromColor,
+  double from,
+  RgbaColor toColor,
+  double to,
+) {
+  if (to > from && fromColor.alpha != toColor.alpha) {
+    // Flutter blends colors without premultiplying alpha, but CSS
+    // premultiplies it. Approximate the CSS blend with extra stops.
+    const steps = 16;
+    for (var step = 1; step < steps; step++) {
+      final t = step / steps;
+      colors.add(RgbaColor.lerp(fromColor, toColor, t));
+      stops.add(from + (to - from) * t);
+    }
+  }
+  colors.add(toColor);
+  stops.add(to);
+}
+
+/// The average color of the color stops spread evenly, which CSS paints
+/// for a repeating gradient whose repeating part has no length.
+Color averageColor(List<GradientItem> items) {
+  final stops = [
+    for (final item in items)
+      if (item is ColorStop)
+        for (var i = 0; i < math.max(1, item.positions.length); i++)
+          item.color,
+  ];
+  if (stops.length == 1) {
+    return stops.first.toColor();
+  }
+  // Each segment between two neighbors adds the average of its ends.
+  var red = 0.0;
+  var green = 0.0;
+  var blue = 0.0;
+  var alpha = 0.0;
+  for (var i = 1; i < stops.length; i++) {
+    for (final color in [stops[i - 1], stops[i]]) {
+      red += color.red * color.alpha;
+      green += color.green * color.alpha;
+      blue += color.blue * color.alpha;
+      alpha += color.alpha;
+    }
+  }
+  if (alpha == 0) {
+    return RgbaColor.transparent.toColor();
+  }
+  final count = 2.0 * (stops.length - 1);
+  final average = RgbaColor(
+    red / alpha,
+    green / alpha,
+    blue / alpha,
+    alpha / count,
+  );
+  return average.toColor();
+}
+
+/// [items] with every color's opacity multiplied by [factor].
+List<GradientItem> scaleItemsAlpha(List<GradientItem> items, double factor) {
+  return [
+    for (final item in items)
+      if (item is ColorStop)
+        ColorStop(item.color.withAlphaScaled(factor), item.positions)
+      else
+        item,
+  ];
+}
+
+/// The color at [position], given [colors] at [stops], as Flutter blends
+/// them. At a hard stop, [after] picks the color just after [position].
+/// Otherwise it picks the color just before.
+RgbaColor colorAt(
+  List<RgbaColor> colors,
+  List<double> stops,
+  double position, {
+  required bool after,
+}) {
+  final next = after
+      ? stops.indexWhere((stop) => stop > position)
+      : stops.indexWhere((stop) => stop >= position);
+  if (next == 0) {
+    return colors.first;
+  }
+  if (next < 0) {
+    return colors.last;
+  }
+  final from = stops[next - 1];
+  final to = stops[next];
+  final t = to > from ? (position - from) / (to - from) : 1.0;
+  return RgbaColor.lerp(colors[next - 1], colors[next], t.clamp(0.0, 1.0));
+}
+
+/// Shifts the repeating part of a repeating gradient, from the first stop
+/// to the last, so that it starts at 0.
+///
+/// Flutter can only repeat a radial gradient from its center, but the
+/// repeating part may start anywhere. So this cuts the part where the
+/// center falls, and moves the piece after the cut to the start. Returns
+/// stops from 0 to 1, where 1 is the length of the repeating part.
+(List<RgbaColor>, List<double>) wrapRepeatingStops(
+  List<RgbaColor> colors,
+  List<double> stops,
+) {
+  final first = stops.first;
+  final period = stops.last - first;
+  final parts = [for (final stop in stops) (stop - first) / period];
+  // The part of the repeating part that the center gets.
+  final cut = (-first / period) % 1.0;
+  if (cut < 1e-9 || cut > 1 - 1e-9) {
+    return (colors, parts);
+  }
+  final outColors = <RgbaColor>[colorAt(colors, parts, cut, after: true)];
+  final outStops = <double>[0];
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i] > cut) {
+      outColors.add(colors[i]);
+      outStops.add(parts[i] - cut);
+    }
+  }
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i] < cut) {
+      outColors.add(colors[i]);
+      outStops.add(parts[i] + 1 - cut);
+    }
+  }
+  outColors.add(colorAt(colors, parts, cut, after: false));
+  outStops.add(1);
+  return (outColors, outStops);
+}
+
+/// Drops the stops before 0, and starts with the color at 0 instead.
+/// Radial gradients need this, because a circle can't have a negative
+/// radius.
+(List<RgbaColor>, List<double>) cutStopsBeforeZero(
+  List<RgbaColor> colors,
+  List<double> stops,
+) {
+  if (stops.first >= 0) {
+    return (colors, stops);
+  }
+  final outColors = <RgbaColor>[colorAt(colors, stops, 0, after: true)];
+  final outStops = <double>[0];
+  for (var i = 0; i < stops.length; i++) {
+    if (stops[i] > 0) {
+      outColors.add(colors[i]);
+      outStops.add(stops[i]);
+    }
+  }
+  if (outColors.length == 1) {
+    outColors.add(outColors.first);
+    outStops.add(0);
+  }
+  return (outColors, outStops);
+}
+
+/// A CSS `<position>`, such as `center` or `right 10px top 20%`. It says
+/// where the center of a radial or conic gradient is.
+@immutable
+class BoxPosition {
+  /// Creates a position from its [x] and [y] parts.
+  const BoxPosition(this.x, this.y);
+
+  /// The center of the box.
+  static const center = BoxPosition(BoxOffset.center, BoxOffset.center);
+
+  /// How far from the left edge.
+  final BoxOffset x;
+
+  /// How far from the top edge.
+  final BoxOffset y;
+
+  /// This position on a box of [size], in pixels from its top-left corner.
+  Offset resolve(Size size) {
+    return Offset(x.resolve(size.width), y.resolve(size.height));
+  }
+
+  /// Writes this position the way CSS does, such as `50% 50%`.
+  String toCss() {
+    if (!x.fromEnd && !y.fromEnd) {
+      return '${x.offset.toCss()} ${y.offset.toCss()}';
+    }
+    final xSide = x.fromEnd ? 'right' : 'left';
+    final ySide = y.fromEnd ? 'bottom' : 'top';
+    return '$xSide ${x.offset.toCss()} $ySide ${y.offset.toCss()}';
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is BoxPosition && other.x == x && other.y == y;
+
+  @override
+  int get hashCode => Object.hash(x, y);
+}
+
+/// One part of a [BoxPosition]: an [offset] from the left or top edge, or,
+/// if [fromEnd] is true, from the right or bottom edge.
+@immutable
+class BoxOffset {
+  /// Creates an offset.
+  const BoxOffset(this.offset, {this.fromEnd = false});
+
+  /// Halfway across.
+  static const center = BoxOffset(StopPosition.percent(50));
+
+  /// The distance from the edge, in percent of the box or in pixels.
+  final StopPosition offset;
+
+  /// Whether [offset] is from the right or bottom edge.
+  final bool fromEnd;
+
+  /// This offset in pixels from the left or top edge of a box [length]
+  /// pixels across.
+  double resolve(double length) {
+    final distance =
+        offset.isPercent ? length * offset.value / 100 : offset.value;
+    return fromEnd ? length - distance : distance;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is BoxOffset && other.offset == offset && other.fromEnd == fromEnd;
+
+  @override
+  int get hashCode => Object.hash(offset, fromEnd);
+}
+
+/// The [Alignment] of [point], in pixels from the top-left corner of a box
+/// of [size].
+Alignment alignmentOf(Offset point, Size size) {
+  return Alignment(
+    size.width == 0 ? 0 : point.dx / (size.width / 2) - 1,
+    size.height == 0 ? 0 : point.dy / (size.height / 2) - 1,
+  );
 }
 
 /// Writes [value] without a trailing `.0`, such as `45` or `162.42`.

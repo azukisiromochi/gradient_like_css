@@ -1,6 +1,31 @@
 import 'css_color.dart';
 import 'css_syntax.dart';
 import 'gradient_spec.dart';
+import 'radial_spec.dart';
+
+/// The kinds of CSS gradient, and the functions of this package that read
+/// them.
+enum GradientKind {
+  /// `linear-gradient()`.
+  linear('45deg, red, blue', 'linearGradient', 'repeatingLinearGradient'),
+
+  /// `radial-gradient()`.
+  radial('circle, red, blue', 'radialGradient', 'repeatingRadialGradient');
+
+  const GradientKind(this.example, this.function, this.repeatingFunction);
+
+  /// A short example of the arguments.
+  final String example;
+
+  /// The Dart function that reads this kind.
+  final String function;
+
+  /// The Dart function that reads the repeating form of this kind.
+  final String repeatingFunction;
+
+  /// The CSS function, such as `linear-gradient`.
+  String get css => '$name-gradient';
+}
 
 /// Reads a CSS linear gradient, such as
 /// `linear-gradient(45deg, red, blue)` or just `45deg, red, blue`.
@@ -12,11 +37,295 @@ import 'gradient_spec.dart';
 ///
 /// Throws a [FormatException] that points at the problem.
 GradientSpec parseLinearGradient(String input, {bool repeating = false}) {
+  final (span, isRepeating) = _readFunction(
+    input,
+    GradientKind.linear,
+    repeating: repeating,
+  );
+  final arguments = _splitArguments(span);
+  final direction = _parseDirection(arguments.first);
+  final items = _parseItems(arguments.skip(direction == null ? 0 : 1), span);
+  return GradientSpec(
+    direction: direction ?? const AngleDirection(180),
+    items: items,
+    repeating: isRepeating,
+  );
+}
+
+/// Reads a CSS radial gradient, such as
+/// `radial-gradient(circle at top, red, blue)` or just
+/// `circle at top, red, blue`.
+///
+/// Accepts the same forms as [parseLinearGradient], with
+/// `repeating-radial-gradient(...)` for a repeating gradient.
+///
+/// Throws a [FormatException] that points at the problem.
+RadialGradientSpec parseRadialGradient(
+  String input, {
+  bool repeating = false,
+}) {
+  final (span, isRepeating) = _readFunction(
+    input,
+    GradientKind.radial,
+    repeating: repeating,
+  );
+  final arguments = _splitArguments(span);
+  final first = arguments.first;
+  final hasShape = _isRadialShape(first);
+  final items = _parseItems(arguments.skip(hasShape ? 1 : 0), span);
+  if (!hasShape) {
+    return RadialGradientSpec(
+      circle: false,
+      extent: RadialExtent.farthestCorner,
+      items: items,
+      repeating: isRepeating,
+    );
+  }
+
+  final words = first.splitWords();
+  final at = words.indexWhere((word) => word.text.toLowerCase() == 'at');
+  final shapeWords = at < 0 ? words : words.sublist(0, at);
+  var center = BoxPosition.center;
+  if (at >= 0) {
+    center = _parseBoxPosition(words[at], words.sublist(at + 1));
+  }
+
+  bool? circle;
+  RadialExtent? extent;
+  final radii = <StopPosition>[];
+  for (var i = 0; i < shapeWords.length; i++) {
+    final word = shapeWords[i];
+    final lower = word.text.toLowerCase();
+    final keyword = _radialExtents[lower];
+    if (lower == 'circle' || lower == 'ellipse') {
+      if (circle != null) {
+        throw word.error('The shape is given twice.');
+      }
+      circle = lower == 'circle';
+    } else if (keyword != null) {
+      if (extent != null || radii.isNotEmpty) {
+        throw word.error('The size is given twice.');
+      }
+      extent = keyword;
+    } else if (CssNumber.tryParse(word.text) != null) {
+      final previous = i > 0 ? shapeWords[i - 1].text : '';
+      final follows = CssNumber.tryParse(previous) != null;
+      if (extent != null || (radii.isNotEmpty && !follows)) {
+        throw word.error('The size is given twice.');
+      }
+      if (radii.length == 2) {
+        throw word.error(
+          'Too many sizes. Give one length for a circle, such as "circle '
+          '50px", or two for an ellipse, such as "ellipse 50px 30px".',
+        );
+      }
+      final radius = _parsePosition(word, what: 'a size');
+      if (radius.value < 0) {
+        throw word.error("A size can't be negative.");
+      }
+      radii.add(radius);
+    } else {
+      throw word.error(
+        'Unexpected "${word.text}". A radial gradient starts with its shape '
+        '(circle or ellipse), its size and "at" its center, such as '
+        '"circle 50px at top left", before the first color.',
+      );
+    }
+  }
+
+  if (radii.length == 1) {
+    if (circle == false) {
+      throw first.error(
+        'An ellipse needs two sizes, such as "ellipse 50px 30px". Write '
+        '"circle" for one size.',
+      );
+    }
+    if (radii.first.isPercent) {
+      throw first.error(
+        "A circle's size must be a length, such as 50px, not a percentage. "
+        'Use "ellipse" with two sizes for percentages.',
+      );
+    }
+    circle = true;
+  } else if (radii.length == 2) {
+    if (circle == true) {
+      throw first.error(
+        'A circle takes one size, such as "circle 50px". Write "ellipse" for '
+        'two sizes.',
+      );
+    }
+    circle = false;
+  }
+  return RadialGradientSpec(
+    circle: circle ?? false,
+    extent: radii.isEmpty ? extent ?? RadialExtent.farthestCorner : null,
+    radii: radii,
+    center: center,
+    items: items,
+    repeating: isRepeating,
+  );
+}
+
+const _radialExtents = {
+  'closest-side': RadialExtent.closestSide,
+  'closest-corner': RadialExtent.closestCorner,
+  'farthest-side': RadialExtent.farthestSide,
+  'farthest-corner': RadialExtent.farthestCorner,
+};
+
+/// Whether [argument], the first argument of a radial gradient, gives its
+/// shape, size or center instead of being the first color stop.
+bool _isRadialShape(CssSpan argument) {
+  final words = argument.splitWords();
+  const keywords = {'circle', 'ellipse', 'at'};
+  for (final word in words) {
+    final lower = word.text.toLowerCase();
+    if (keywords.contains(lower) || _radialExtents.containsKey(lower)) {
+      return true;
+    }
+  }
+  // Only a size, such as "50px".
+  return words.every((word) => CssNumber.tryParse(word.text) != null);
+}
+
+/// Reads a CSS `<position>`, such as `center`, `30% 40%` or
+/// `right 10px top`. [at] is the word "at" before it, for errors.
+BoxPosition _parseBoxPosition(CssSpan at, List<CssSpan> words) {
+  if (words.isEmpty) {
+    throw at.error(
+      'Expected a position after "at", such as "at center" or "at 30% 40%".',
+    );
+  }
+  if (words.length > 4) {
+    throw words[4].error(
+      'Too many values. A position has up to four values, such as '
+      '"right 10px top 20px".',
+    );
+  }
+  final keywords = [for (final word in words) _positionKeyword(word)];
+
+  if (words.length <= 2) {
+    final offsets = [
+      for (var i = 0; i < words.length; i++)
+        keywords[i]?.offset ?? BoxOffset(_parsePosition(words[i])),
+    ];
+    if (words.length == 1) {
+      if (keywords.first?.vertical == true) {
+        return BoxPosition(BoxOffset.center, offsets.first);
+      }
+      return BoxPosition(offsets.first, BoxOffset.center);
+    }
+    final (first, second) = (keywords[0], keywords[1]);
+    final xFirst = first?.vertical != true && second?.horizontal != true;
+    if (xFirst) {
+      return BoxPosition(offsets[0], offsets[1]);
+    }
+    // Two keywords can come in either order, such as "top left".
+    final swapped = first != null &&
+        second != null &&
+        first.horizontal != true &&
+        second.vertical != true;
+    if (swapped) {
+      return BoxPosition(offsets[1], offsets[0]);
+    }
+    throw words[0].error(
+      'Expected the position across, then down, such as "left 20%" or '
+      '"30% top". Only two keywords can come in the other order.',
+    );
+  }
+
+  // Three or four values: keywords, each with an optional offset, such as
+  // "right 10px top" or "left 10px bottom 20%".
+  BoxOffset? x;
+  BoxOffset? y;
+  var i = 0;
+  while (i < words.length) {
+    final keyword = keywords[i];
+    if (keyword == null) {
+      throw words[i].error(
+        'Expected top, bottom, left, right or center, such as in "right '
+        '10px top 20px", but found "${words[i].text}".',
+      );
+    }
+    var offset = keyword.offset;
+    i++;
+    if (i < words.length && keywords[i] == null) {
+      if (keyword.name == 'center') {
+        throw words[i].error("The keyword center can't have an offset.");
+      }
+      final distance = _parsePosition(words[i]);
+      offset = BoxOffset(distance, fromEnd: keyword.fromEnd);
+      i++;
+    }
+    final horizontal = keyword.horizontal ?? x == null;
+    if (horizontal ? x != null : y != null) {
+      throw words[i - 1].error(
+        'The position gives the same direction twice. Give one of left, '
+        'center and right, and one of top, center and bottom.',
+      );
+    }
+    if (horizontal) {
+      x = offset;
+    } else {
+      y = offset;
+    }
+  }
+  if (x == null || y == null) {
+    throw words.first.error(
+      'Expected a position across and down, such as "right 10px top 20px".',
+    );
+  }
+  return BoxPosition(x, y);
+}
+
+/// A keyword in a CSS `<position>`.
+class _PositionKeyword {
+  const _PositionKeyword(this.name, this.percent, this.horizontal);
+
+  /// The keyword, such as `left`.
+  final String name;
+
+  /// Where the keyword alone puts the center, such as 0 for left.
+  final double percent;
+
+  /// `true` for left and right, `false` for top and bottom and `null` for
+  /// center, which can be either.
+  final bool? horizontal;
+
+  /// `true` for top and bottom, `false` for left and right and `null` for
+  /// center.
+  bool? get vertical => horizontal == null ? null : !horizontal!;
+
+  /// Whether an offset after the keyword counts from the right or bottom.
+  bool get fromEnd => percent == 100;
+
+  BoxOffset get offset => BoxOffset(StopPosition.percent(percent));
+}
+
+const _positionKeywords = {
+  'left': _PositionKeyword('left', 0, true),
+  'right': _PositionKeyword('right', 100, true),
+  'top': _PositionKeyword('top', 0, false),
+  'bottom': _PositionKeyword('bottom', 100, false),
+  'center': _PositionKeyword('center', 50, null),
+};
+
+_PositionKeyword? _positionKeyword(CssSpan word) =>
+    _positionKeywords[word.text.toLowerCase()];
+
+/// Reads the text of a gradient, and returns the part with its arguments,
+/// and whether it repeats. Strips a declaration such as `background: ...;`
+/// and the function name, such as `linear-gradient(...)`.
+(CssSpan, bool) _readFunction(
+  String input,
+  GradientKind kind, {
+  required bool repeating,
+}) {
   final source = CssSource(input);
   var span = _stripDeclaration(source.all.trim());
   if (span.isEmpty) {
     throw span.error(
-      'Expected a CSS gradient, such as "45deg, red, blue", but the text is '
+      'Expected a CSS gradient, such as "${kind.example}", but the text is '
       'empty.',
     );
   }
@@ -34,18 +343,17 @@ GradientSpec parseLinearGradient(String input, {bool repeating = false}) {
         'supported, with nothing after it.',
       );
     }
-    switch (name) {
-      case 'linear-gradient':
-        if (repeating) {
-          throw span.error(
-            'This is a linear-gradient(). Use linearGradient() for it, or '
-            'write repeating-linear-gradient().',
-          );
-        }
-      case 'repeating-linear-gradient':
-        isRepeating = true;
-      default:
-        throw span.error(_unsupportedFunction(name));
+    if (name == kind.css) {
+      if (repeating) {
+        throw span.error(
+          'This is a ${kind.css}(). Use ${kind.function}() for it, or '
+          'write repeating-${kind.css}().',
+        );
+      }
+    } else if (name == 'repeating-${kind.css}') {
+      isRepeating = true;
+    } else {
+      throw span.error(_otherFunction(name, kind));
     }
     span = span.sub(open + 1 - span.start, close - span.start).trim();
   } else {
@@ -57,38 +365,28 @@ GradientSpec parseLinearGradient(String input, {bool repeating = false}) {
       );
     }
   }
-
-  final arguments = _splitArguments(span);
-  final direction = _parseDirection(arguments.first);
-  final items = <GradientItem>[];
-  for (final argument in arguments.skip(direction == null ? 0 : 1)) {
-    items.add(parseColorStopOrHint(argument));
-  }
-  checkItems(items, span);
-  return GradientSpec(
-    direction: direction ?? const AngleDirection(180),
-    items: items,
-    repeating: isRepeating,
-  );
+  return (span, isRepeating);
 }
 
-String _unsupportedFunction(String name) {
+/// The error for a gradient function [name] that isn't one of [kind].
+String _otherFunction(String name, GradientKind kind) {
   if (name.startsWith('-')) {
     return 'Vendor-prefixed gradients such as "$name()" use an older syntax '
-        'with different angles. Use the standard linear-gradient() instead.';
+        'with different angles. Use the standard ${kind.css}() instead.';
   }
-  const later = [
-    'radial-gradient',
-    'repeating-radial-gradient',
-    'conic-gradient',
-    'repeating-conic-gradient',
-  ];
-  if (later.contains(name)) {
-    return '"$name()" is not supported yet. Only linear-gradient() and '
-        'repeating-linear-gradient() are.';
+  for (final other in GradientKind.values) {
+    if (name == other.css) {
+      return 'This is a $name(). Use ${other.function}() for it.';
+    }
+    if (name == 'repeating-${other.css}') {
+      return 'This is a $name(). Use ${other.repeatingFunction}() for it.';
+    }
   }
-  return 'Unknown gradient "$name()". Use linear-gradient() or '
-      'repeating-linear-gradient().';
+  if (name == 'conic-gradient' || name == 'repeating-conic-gradient') {
+    return '"$name()" is not supported yet.';
+  }
+  return 'Unknown gradient "$name()". Use ${kind.css}() or '
+      'repeating-${kind.css}().';
 }
 
 /// Removes a property name, a trailing `;` and `!important`, so that a
@@ -185,6 +483,15 @@ GradientDirection _parseSideOrCorner(
   return SideOrCornerDirection(x, y);
 }
 
+/// Reads the color stops and hints in [arguments], and checks them.
+List<GradientItem> _parseItems(Iterable<CssSpan> arguments, CssSpan span) {
+  final items = [
+    for (final argument in arguments) parseColorStopOrHint(argument),
+  ];
+  checkItems(items, span);
+  return items;
+}
+
 /// Reads a color stop, such as `red 40%`, or a color hint, such as `40%`.
 GradientItem parseColorStopOrHint(CssSpan argument) {
   final words = argument.splitWords();
@@ -225,7 +532,7 @@ void checkItems(List<GradientItem> items, CssSpan span) {
   }
 }
 
-StopPosition _parsePosition(CssSpan word) {
+StopPosition _parsePosition(CssSpan word, {String what = 'a position'}) {
   final text = word.text;
   if (text.toLowerCase().startsWith('calc(')) {
     throw word.error('calc() is not supported. Use a % or px value.');
@@ -233,7 +540,7 @@ StopPosition _parsePosition(CssSpan word) {
   final number = CssNumber.tryParse(text);
   if (number == null) {
     throw word.error(
-      'Expected a position, such as 40% or 20px, but found "$text".',
+      'Expected $what, such as 40% or 20px, but found "$text".',
     );
   }
   final value = number.value;

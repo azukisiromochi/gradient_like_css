@@ -20,5 +20,21 @@
   {"name": "single_color", "width": 60, "height": 40, "css": "linear-gradient(to right, teal 30% 30%)"},
   {"name": "repeating_soft", "width": 300, "height": 40, "css": "repeating-linear-gradient(to right, red, blue 50px)"},
   {"name": "repeating_stripes", "width": 200, "height": 120, "css": "repeating-linear-gradient(45deg, #fff 0px, #fff 10px, #888 10px, #888 20px)"},
-  {"name": "repeating_offset", "width": 240, "height": 60, "css": "repeating-linear-gradient(to right, gold 30px, navy 70px)"}
+  {"name": "repeating_offset", "width": 240, "height": 60, "css": "repeating-linear-gradient(to right, gold 30px, navy 70px)"},
+  {"name": "radial_default_wide", "width": 300, "height": 150, "css": "radial-gradient(#e66465, #9198e5)"},
+  {"name": "radial_circle_closest_side", "width": 200, "height": 120, "css": "radial-gradient(circle closest-side, red, blue)"},
+  {"name": "radial_circle_at_corner", "width": 240, "height": 160, "css": "radial-gradient(circle at top left, yellow, green 60%, navy)"},
+  {"name": "radial_ellipse_farthest_side", "width": 260, "height": 140, "css": "radial-gradient(ellipse farthest-side at 30% 70%, orange, purple)"},
+  {"name": "radial_ellipse_sizes", "width": 220, "height": 220, "css": "radial-gradient(ellipse 80px 40px at 60px 120px, #fff, #f06 50%, #222)"},
+  {"name": "radial_closest_corner", "width": 200, "height": 100, "css": "radial-gradient(closest-corner at 40px 30px, lime, teal)"},
+  {"name": "radial_px_stops", "width": 200, "height": 200, "css": "radial-gradient(circle 80px at center, red 10px, gold 40px, blue 60px)"},
+  {"name": "radial_hard_rings", "width": 200, "height": 200, "css": "radial-gradient(circle, red 0 20%, white 20% 40%, blue 40% 60%, white 60%)"},
+  {"name": "radial_alpha", "width": 200, "height": 120, "css": "radial-gradient(circle at 70% 40%, rgba(0, 0, 255, 0.8), transparent 70%)"},
+  {"name": "radial_hint", "width": 220, "height": 120, "css": "radial-gradient(circle, #000, 30%, #fff)"},
+  {"name": "radial_position_offsets", "width": 240, "height": 160, "css": "radial-gradient(circle 100px at right 40px bottom 20%, #fc0, #06c)"},
+  {"name": "radial_negative_stop", "width": 160, "height": 160, "css": "radial-gradient(circle 60px, red -60px, blue 60px)"},
+  {"name": "radial_beyond_100", "width": 200, "height": 120, "css": "radial-gradient(circle closest-side, red, yellow 150%)"},
+  {"name": "repeating_radial_soft", "width": 200, "height": 200, "css": "repeating-radial-gradient(circle, red, blue 20px)"},
+  {"name": "repeating_radial_offset", "width": 200, "height": 200, "css": "repeating-radial-gradient(circle, gold 15px, navy 45px)"},
+  {"name": "repeating_radial_ellipse", "width": 240, "height": 120, "css": "repeating-radial-gradient(ellipse at 30% 40%, #fff, #fff 8%, #9cf 8%, #9cf 16%)"}
 ]

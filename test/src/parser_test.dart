@@ -188,6 +188,10 @@ void main() {
     test('other gradients', () {
       expect(
         () => read('radial-gradient(red, blue)'),
+        throwsFormat('Use radialGradient()', 0),
+      );
+      expect(
+        () => read('conic-gradient(red, blue)'),
         throwsFormat('not supported yet', 0),
       );
       expect(

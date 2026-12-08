@@ -69,8 +69,8 @@ CssLinearGradient linearGradient(
     return _legacyLinearGradient(css, colorStopList);
   }
   if (css is String) {
-    return _cache.putIfAbsent(
-      (css, false),
+    return cachedGradient(
+      (GradientKind.linear, css, false),
       () => createCssLinearGradient(parseLinearGradient(css)),
     );
   }
@@ -99,19 +99,27 @@ CssLinearGradient linearGradient(
 ///
 /// If [css] can't be read, this throws a [FormatException].
 CssLinearGradient repeatingLinearGradient(String css) {
-  return _cache.putIfAbsent(
-    (css, true),
+  return cachedGradient(
+    (GradientKind.linear, css, true),
     () => createCssLinearGradient(parseLinearGradient(css, repeating: true)),
   );
 }
 
 /// Parsed gradients, so that the same text is only read once. The key is
-/// the text and whether it repeats, or, for the list form, its arguments.
-final _cache = LruCache<Object, CssLinearGradient>(256);
+/// the kind of gradient, the text and whether it repeats, or, for the list
+/// form, its arguments.
+final _cache = LruCache<Object, Gradient>(256);
+
+/// Returns the gradient for [key] from the cache, making it with [create]
+/// if it isn't there. This is for the package's own use and isn't
+/// exported.
+T cachedGradient<T extends Gradient>(Object key, T Function() create) {
+  return _cache.putIfAbsent(key, create) as T;
+}
 
 /// The cache of parsed gradients. This is for tests and isn't exported.
 @visibleForTesting
-LruCache<Object, CssLinearGradient> get debugGradientCache => _cache;
+LruCache<Object, Gradient> get debugGradientCache => _cache;
 
 var _warnedAboutListForm = false;
 
@@ -140,7 +148,7 @@ CssLinearGradient _legacyLinearGradient(
     );
   }
   final key = (angleOrEndAlignment, colorStopList.join('\n'));
-  return _cache.putIfAbsent(key, () {
+  return cachedGradient(key, () {
     final direction = _legacyDirection(angleOrEndAlignment);
     final items = <GradientItem>[];
     for (final entry in colorStopList) {

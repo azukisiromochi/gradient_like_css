@@ -42,7 +42,7 @@ void main() {
 
     test('$name: $css on a $width x $height box', () async {
       final expected = File('$rendersPath/$name.rgba').readAsBytesSync();
-      final actual = await _paint(linearGradient(css), width, height);
+      final actual = await _paint(_gradient(css), width, height);
       final result = _compare(expected, actual);
       // ignore: avoid_print
       print('::notice title=Browser comparison $name::$result');
@@ -58,6 +58,14 @@ void main() {
       );
     }, skip: skip);
   }
+}
+
+/// Reads [css] with the function for its kind of gradient.
+Gradient _gradient(String css) {
+  if (css.contains('radial-gradient(')) {
+    return radialGradient(css);
+  }
+  return linearGradient(css);
 }
 
 /// Paints [gradient] on a white box, as the browser page does.
