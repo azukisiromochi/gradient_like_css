@@ -1,4 +1,4 @@
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-12
 
 Paste a CSS gradient as it is, and get exactly what a browser draws. **Angled gradients on boxes that aren't square look different from 1.x.** See "Migrating from 1.x" in the README.
 
