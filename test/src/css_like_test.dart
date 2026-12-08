@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../lib/src/css_like.dart';
+import 'package:gradient_like_css/gradient_like_css.dart';
 
 void main() {
   group('angleOrEndAlignment', () {
