@@ -267,7 +267,7 @@ Container(
 
 If this package saves you time, you can buy me a coffee. Thank you! ☕
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/azukisiromochi)
+<a href="https://buymeacoffee.com/azukisiromochi"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="178" height="50"></a>
 
 <br>
 
