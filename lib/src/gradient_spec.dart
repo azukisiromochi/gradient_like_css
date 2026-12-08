@@ -572,8 +572,7 @@ Color averageColor(List<GradientItem> items) {
   final stops = [
     for (final item in items)
       if (item is ColorStop)
-        for (var i = 0; i < math.max(1, item.positions.length); i++)
-          item.color,
+        for (var i = 0; i < math.max(1, item.positions.length); i++) item.color,
   ];
   if (stops.length == 1) {
     return stops.first.toColor();

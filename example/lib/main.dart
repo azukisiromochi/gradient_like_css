@@ -50,6 +50,13 @@ final _samples = <Widget>[
       ),
       width: width,
     ),
+  for (final css in [
+    'radial-gradient(#e66465, #9198e5)',
+    'radial-gradient(circle at top left, #fff, #4a90e2)',
+    'radial-gradient(ellipse 60% 40% at 30% 50%, gold, transparent)',
+    'repeating-radial-gradient(circle, #fff 0 10px, #ddd 10px 20px)',
+  ])
+    GradientSample(css: css, gradient: radialGradient(css)),
 ];
 
 /// A box filled with [gradient], with the matching [css] below it.

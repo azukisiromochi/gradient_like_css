@@ -1,3 +1,14 @@
+## [2.1.0] - Unreleased
+
+Radial gradients. Paste a CSS `radial-gradient()` as it is, and get exactly what a browser draws.
+
+- ✨ Add `radialGradient()`, for CSS `radial-gradient()`. It returns a `CssRadialGradient`, a subclass of `RadialGradient`, and takes the arguments alone, the whole function, or a whole `background: ...;` line.
+- ✨ Add `repeatingRadialGradient()`, for CSS `repeating-radial-gradient()`.
+- ✨ Support the shape (`circle`, `ellipse`), the size (`closest-side`, `closest-corner`, `farthest-side`, `farthest-corner`, or lengths and percentages) and the center (`at <position>`). The size is worked out from the size of the box, as in browsers.
+- 🐛 Passing a radial gradient to `linearGradient()`, or a linear one to `radialGradient()`, now says which function to use.
+- 📚 Add radial gradients to the README.
+- 🚨 Add radial gradients to the tests that compare with Chromium.
+
 ## [2.0.0] - 2026-12-12
 
 Paste a CSS gradient as it is, and get exactly what a browser draws. **Angled gradients on boxes that aren't square look different from 1.x.** See "Migrating from 1.x" in the README.

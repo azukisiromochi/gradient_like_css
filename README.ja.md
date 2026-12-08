@@ -2,7 +2,7 @@
 
 [English](https://github.com/azukisiromochi/gradient_like_css/blob/main/README.md) | 日本語
 
-CSS の `linear-gradient()` をそのまま Flutter に貼り付けると、ブラウザとまったく同じ見た目のグラデーションになるパッケージです。ボックスがどんな大きさでも同じように描けます。
+CSS の `linear-gradient()` や `radial-gradient()` をそのまま Flutter に貼り付けると、ブラウザとまったく同じ見た目のグラデーションになるパッケージです。ボックスがどんな大きさでも同じように描けます。
 
 ```dart
 Container(
@@ -19,7 +19,7 @@ Container(
 <img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/design_tool_example.png" width="200" alt="162.42度のベージュとゴールドのグラデーション">
 
 - **そのまま貼り付けられる。** デザインツールやスタイルシートのグラデーションを、書き換えずに使えます。`background: ...;` の行ごとでも大丈夫です。
-- **ブラウザと同じ見た目。** 角度、`to top right`、`px` の位置、カラーヒントを、ブラウザと同じようにボックスの大きさから計算します。Flutter の `LinearGradient` だけではこれができないため、これまでは正方形でないボックスで角度付きのグラデーションが引き伸ばされていました。
+- **ブラウザと同じ見た目。** 角度、`to top right`、円形グラデーションの大きさ、`px` の位置、カラーヒントを、ブラウザと同じようにボックスの大きさから計算します。Flutter の `LinearGradient` だけではこれができないため、これまでは正方形でないボックスで角度付きのグラデーションが引き伸ばされていました。
 - **わかりやすいエラー。** 書き間違いがあると、その場所を示す `FormatException` を投げます。
 
 <br>
@@ -30,7 +30,7 @@ Container(
 
 ```yaml
 dependencies:
-  gradient_like_css: ^2.0.0
+  gradient_like_css: ^2.1.0
 ```
 
 `flutter pub get` を実行して、インポートします。
@@ -77,6 +77,24 @@ repeatingLinearGradient('45deg, #fff 0px, #fff 10px, #ccc 10px, #ccc 20px');
 linearGradient('repeating-linear-gradient(45deg, #fff 0px, #fff 10px, #ccc 10px, #ccc 20px)');
 ```
 
+### 円形グラデーション
+
+CSS の `radial-gradient()` には `radialGradient()` を使います。CSS は `linearGradient()` と同じ形で渡せます。戻り値は `CssRadialGradient` で、これは `RadialGradient` の一種です。
+
+```dart
+radialGradient('circle at top left, #fff, #4a90e2');
+radialGradient('radial-gradient(ellipse 60% 40% at 30% 50%, gold, transparent)');
+repeatingRadialGradient('circle, #fff 0 10px, #ddd 10px 20px');
+```
+
+| | 例 |
+| --- | --- |
+| 形 | `circle`（円）または `ellipse`（楕円）。省略すると楕円になります。ただし大きさを長さ 1 つで書いたときは円です。 |
+| 大きさ | `closest-side`、`closest-corner`、`farthest-side`、`farthest-corner`（省略時）。円なら長さ 1 つ（`circle 50px`）、楕円なら長さかパーセント 2 つ（`ellipse 60% 40%`）でも書けます。 |
+| 中心 | `at center`（省略時）、`at top left`、`at 30% 40%`、`at right 10px bottom 20px` |
+
+色、位置、カラーヒントは `linearGradient()` と同じです。位置は中心から右へ向かって測るので、`100%` はその方向での図形の端になります。
+
 ### エラー
 
 CSS を読み取れないときは、問題の場所を示す `FormatException` を投げます。
@@ -87,11 +105,11 @@ linear-gradient(45deg, red, bleu)
                             ^
 ```
 
-円形グラデーション（radial）、扇形グラデーション（conic）、`calc()`、`em` や `vw` のようにページによって大きさが変わる単位には、まだ対応していません。
+扇形グラデーション（conic）、`calc()`、`em` や `vw` のようにページによって大きさが変わる単位には、まだ対応していません。
 
 ### パフォーマンス
 
-同じ CSS の文字列は一度だけ解析して結果をキャッシュするので、`build` メソッドの中で `linearGradient()` を呼んでも負荷はほとんどありません。それでも、グラデーションを `final` や `static` のフィールドに入れておくのがいちばん軽い方法です。
+同じ CSS の文字列は一度だけ解析して結果をキャッシュするので、`build` メソッドの中で `linearGradient()` や `radialGradient()` を呼んでも負荷はほとんどありません。それでも、グラデーションを `final` や `static` のフィールドに入れておくのがいちばん軽い方法です。
 
 ```dart
 final _background = linearGradient('162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%');
@@ -104,6 +122,8 @@ final _background = linearGradient('162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%');
 ```dart
 final plain = linearGradient('to top right, red, blue').resolve(const Size(300, 100));
 ```
+
+`CssRadialGradient` にも `resolve(size)` があり、普通の `RadialGradient` が得られます。
 
 <br>
 
@@ -257,7 +277,6 @@ Container(
 
 ## ロードマップ
 
-- `radialGradient()`
 - `conicGradient()`（Flutter の `SweepGradient`）
 - 3.0.0: 配列による書き方の廃止
 

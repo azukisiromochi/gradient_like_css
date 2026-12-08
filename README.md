@@ -2,7 +2,7 @@
 
 English | [日本語](https://github.com/azukisiromochi/gradient_like_css/blob/main/README.ja.md)
 
-Paste a CSS `linear-gradient()` into Flutter, and get a gradient that looks exactly as it does in a browser, on a box of any size.
+Paste a CSS `linear-gradient()` or `radial-gradient()` into Flutter, and get a gradient that looks exactly as it does in a browser, on a box of any size.
 
 ```dart
 Container(
@@ -19,7 +19,7 @@ Container(
 <img src="https://raw.githubusercontent.com/azukisiromochi/gradient_like_css/main/display/design_tool_example.png" width="200" alt="A beige and gold gradient at 162.42 degrees">
 
 - **Paste as it is.** The gradient from a design tool or a style sheet works without changes, even a whole `background: ...;` line.
-- **Same as the browser.** Angles, `to top right`, `px` stops and color hints are worked out from the size of the box, as browsers do. A plain Flutter `LinearGradient` can't do this, so angled gradients on boxes that aren't square used to look stretched.
+- **Same as the browser.** Angles, `to top right`, the size of a radial gradient, `px` stops and color hints are worked out from the size of the box, as browsers do. A plain Flutter `LinearGradient` can't do this, so angled gradients on boxes that aren't square used to look stretched.
 - **Clear errors.** A typo throws a `FormatException` that shows where it is.
 
 <br>
@@ -30,7 +30,7 @@ Add the package to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  gradient_like_css: ^2.0.0
+  gradient_like_css: ^2.1.0
 ```
 
 Then run `flutter pub get`, and import it:
@@ -77,6 +77,24 @@ repeatingLinearGradient('45deg, #fff 0px, #fff 10px, #ccc 10px, #ccc 20px');
 linearGradient('repeating-linear-gradient(45deg, #fff 0px, #fff 10px, #ccc 10px, #ccc 20px)');
 ```
 
+### Radial gradients
+
+Use `radialGradient()` for a CSS `radial-gradient()`. It takes the CSS in the same ways as `linearGradient()`, and returns a `CssRadialGradient`, which is a `RadialGradient`.
+
+```dart
+radialGradient('circle at top left, #fff, #4a90e2');
+radialGradient('radial-gradient(ellipse 60% 40% at 30% 50%, gold, transparent)');
+repeatingRadialGradient('circle, #fff 0 10px, #ddd 10px 20px');
+```
+
+| | Examples |
+| --- | --- |
+| Shape | `circle` or `ellipse`. Without one, the shape is an ellipse, unless the size is one length. |
+| Size | `closest-side`, `closest-corner`, `farthest-side`, `farthest-corner` (the default), one length for a circle (`circle 50px`), or two lengths or percentages for an ellipse (`ellipse 60% 40%`). |
+| Center | `at center` (the default), `at top left`, `at 30% 40%`, `at right 10px bottom 20px`. |
+
+Colors, positions and color hints work as in `linearGradient()`. Positions are measured from the center toward the right, so `100%` is the edge of the shape on that side.
+
 ### Errors
 
 If the CSS can't be read, you get a `FormatException` that points at the problem:
@@ -87,11 +105,11 @@ linear-gradient(45deg, red, bleu)
                             ^
 ```
 
-Radial and conic gradients, `calc()`, and units that depend on the page, such as `em` and `vw`, are not supported yet.
+Conic gradients, `calc()`, and units that depend on the page, such as `em` and `vw`, are not supported yet.
 
 ### Performance
 
-The package reads each CSS string only once and caches the result, so calling `linearGradient()` in a `build` method is cheap. Keeping the gradient in a `final` or `static` field is still the cheapest option:
+The package reads each CSS string only once and caches the result, so calling `linearGradient()` or `radialGradient()` in a `build` method is cheap. Keeping the gradient in a `final` or `static` field is still the cheapest option:
 
 ```dart
 final _background = linearGradient('162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%');
@@ -104,6 +122,8 @@ final _background = linearGradient('162.42deg, #FFE5C5 17.61%, #D2B38B 50.22%');
 ```dart
 final plain = linearGradient('to top right, red, blue').resolve(const Size(300, 100));
 ```
+
+A `CssRadialGradient` has `resolve(size)` too, which gives a plain `RadialGradient`.
 
 <br>
 
@@ -257,7 +277,6 @@ Container(
 
 ## Roadmap
 
-- `radialGradient()`
 - `conicGradient()` (Flutter's `SweepGradient`)
 - 3.0.0: remove the list form
 

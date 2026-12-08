@@ -1,6 +1,6 @@
 name: gradient_like_css
-description: Paste a CSS linear-gradient() into Flutter and get a gradient that looks exactly as it does in a browser, on a box of any size.
-version: 2.0.0
+description: Paste a CSS linear-gradient() or radial-gradient() into Flutter and get a gradient that looks exactly as it does in a browser, on a box of any size.
+version: 2.1.0
 homepage: https://github.com/azukisiromochi/gradient_like_css
 repository: https://github.com/azukisiromochi/gradient_like_css
 issue_tracker: https://github.com/azukisiromochi/gradient_like_css/issues
